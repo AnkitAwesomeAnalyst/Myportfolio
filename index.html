@@ -469,17 +469,17 @@ img, svg, canvas { display: block; }
 .case-line { font-size: 17px; line-height: 1.45; color: #c9c9ce; }
 .case-toggle { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--edge); border-radius: 50%; }
 .case-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transition: transform .24s cubic-bezier(.3, 0, .1, 1); }
-.case[open] .case-toggle svg { transform: rotate(45deg); }
+:is(.case, .fold)[open] > summary .case-toggle svg { transform: rotate(45deg); }
 .case-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; padding: 4px 68px 38px 354px; }
 .case-body h4 { margin-bottom: 6px; font: 400 13.5px/1.4 var(--mono); color: var(--muted); }
 .case-body p { font-size: 16px; line-height: 1.55; color: #c9c9ce; }
 .case-body .tags { grid-column: 1 / -1; }
-@media (hover: hover) { .case summary:hover .case-toggle { border-color: var(--text); } }
+@media (hover: hover) { summary:hover .case-toggle { border-color: var(--text); } }
 @supports (interpolate-size: allow-keywords) {
   @media (prefers-reduced-motion: no-preference) {
-    .cases { interpolate-size: allow-keywords; }
-    .case::details-content { height: 0; overflow: clip; transition: height .28s cubic-bezier(.3, 0, .1, 1), content-visibility .28s allow-discrete; }
-    .case[open]::details-content { height: auto; }
+    .cases, .lab { interpolate-size: allow-keywords; }
+    :is(.case, .fold, .calc)::details-content { height: 0; overflow: clip; transition: height .28s cubic-bezier(.3, 0, .1, 1), content-visibility .28s allow-discrete; }
+    :is(.case, .fold, .calc)[open]::details-content { height: auto; }
   }
 }
 
@@ -492,18 +492,25 @@ img, svg, canvas { display: block; }
 label.btn { cursor: pointer; }
 .lab { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .lab-head, .lab-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px 24px; }
-.lab-head { border-bottom: 1px solid var(--line); }
 .lab-file { flex: 1 1 260px; min-width: 0; margin-right: auto; }
 .lab-file b { display: block; width: fit-content; max-width: 100%; font: 500 17px/1.35 var(--mono); overflow-wrap: anywhere; }
 .lab-file span { display: block; width: fit-content; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .lab .btn { height: 46px; padding: 0 22px; font-size: 15px; }
+.lab-status { font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.lab-status:not(:empty) { padding: 0 24px 20px; }
 .lab-foot { border-top: 1px solid var(--line); }
-.lab-advice { flex: 1 1 300px; margin-right: auto; font-size: 14.5px; line-height: 1.5; color: #a9a9af; }
+.lab-advice { flex: 1 1 260px; margin-right: auto; font-size: 14.5px; line-height: 1.5; color: #a9a9af; }
 
-.score { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 24px; }
+/* Folded, the panel is the score and nothing else. The rest is there for whoever asks. */
+.fold > summary, .calc > summary { display: grid; align-items: center; list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker, .calc > summary::-webkit-details-marker { display: none; }
+.fold > summary:focus-visible, .calc > summary:focus-visible, .more:focus-visible { outline-offset: -4px; }
+.score { grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px 30px; padding: 22px 24px; border-top: 1px solid var(--line); }
+.fold-toggle { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.fold[open] .when-shut, .fold:not([open]) .when-open { display: none; }
 .score strong { display: block; width: fit-content; font: 700 clamp(25px, 3vw, 36px)/1 var(--display); letter-spacing: -.035em; }
-.score-rest { width: fit-content; margin-top: 7px; font-size: 15px; line-height: 1.4; color: #a9a9af; }
-.squares { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 460px; }
+.score-rest { display: block; width: fit-content; margin-top: 7px; font-size: 15px; line-height: 1.4; color: #a9a9af; }
+.squares { display: flex; flex-wrap: wrap; justify-content: flex-end; justify-self: end; gap: 4px; max-width: 460px; }
 .squares i { width: 14px; height: 14px; border: 1px solid; }
 .squares .ready { background: var(--accent); border-color: var(--accent); }
 .squares .check { border-color: var(--text); }
@@ -514,18 +521,30 @@ label.btn { cursor: pointer; }
 .tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--text); }
 @media (hover: hover) { .tabs button:hover { color: var(--text); } }
 
-.calc, .item { position: relative; display: grid; column-gap: 24px; padding: 20px 24px; }
-.calc { grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.16fr) 92px; }
-.item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); font-size: 15px; line-height: 1.5; }
+.calc, .item { position: relative; }
 .calc + .calc, .item + .item { border-top: 1px solid var(--line); }
-.calc h4, .item h4 { width: fit-content; font: 600 15.5px/1.35 var(--body); overflow-wrap: anywhere; }
-.calc small, .item small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.calc-head { display: grid; column-gap: 24px; grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.16fr) 92px; padding: 13px 24px 0; font-size: 13px; color: var(--muted); }
+.calc > summary, .calc-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) 80px 13px; column-gap: 24px; padding: 12px 24px; }
+.calc > summary { min-height: 54px; row-gap: 2px; }
+.calc > summary::after {                                       /* a plus that turns into a cross */
+  content: "";
+  height: 13px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  transition: transform .24s cubic-bezier(.3, 0, .1, 1);
+}
+.calc[open] > summary::after { transform: rotate(45deg); }
+@media (hover: hover) { .calc > summary:hover { background: #111113; } }
+.calc-name, .item h4 { width: fit-content; font: 600 15.5px/1.35 var(--body); overflow-wrap: anywhere; }
+.calc-kind { width: fit-content; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.calc-body { display: grid; row-gap: 14px; padding-block: 4px 24px; }
+.calc-body > div + div { grid-column: 2 / -1; }                /* the DAX starts under the column type and runs to the edge */
+.calc-body h4 { margin-bottom: 4px; font: 400 13px/1.4 var(--body); color: var(--muted); }
+.item { display: grid; column-gap: 24px; padding: 18px 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); font-size: 15px; line-height: 1.5; }
+.item small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .code { max-height: 420px; overflow: auto; font: 400 12.5px/1.6 var(--mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; color: #a9a9af; }
 .code-dax { color: var(--text); }
 .calc-note { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: #a9a9af; }
 .calc-note:first-child { margin-top: 0; }
-.chip { justify-self: end; align-self: start; padding: 5px 8px; border: 1px solid var(--edge); border-radius: 4px; font: 500 11px/1 var(--mono); white-space: nowrap; }
+.chip { justify-self: end; padding: 5px 8px; border: 1px solid var(--edge); border-radius: 4px; font: 500 11px/1 var(--mono); white-space: nowrap; }
 .chip-ready { background: var(--accent); border-color: var(--accent); color: #000; }
 .chip-ready.is-raw { background: transparent; border-color: var(--edge); color: var(--text); }
 .chip-check { border-color: var(--text); }
@@ -653,12 +672,11 @@ label.btn { cursor: pointer; }
   .timeline { max-width: 640px; gap: 40px; }
   .case summary { grid-template-columns: 220px minmax(0, 1fr) 44px; }
   .case-body { padding: 4px 0 34px 244px; grid-template-columns: minmax(0, 1fr); }
-  .calc-head { display: none; }
+  .score { grid-template-columns: minmax(0, 1fr) auto; }
+  .squares { grid-area: 2 / 1 / 3 / 3; justify-self: start; justify-content: flex-start; }
+  .calc-body { grid-template-columns: minmax(0, 1fr); }
+  .calc-body > div + div { grid-column: 1; }
   .code { max-height: none; }
-  .calc { grid-template-columns: minmax(0, 1fr) auto; row-gap: 12px; }
-  .calc .chip { grid-area: 1 / 2; }
-  .calc .code-tableau, .calc-out { grid-column: 1 / -1; }
-  .code::before { content: attr(data-from); display: block; margin-bottom: 3px; font: 400 12.5px/1.4 var(--body); color: var(--muted); }
   .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -672,7 +690,7 @@ label.btn { cursor: pointer; }
   .case-toggle { grid-column: 2; grid-row: 1; }
   .case-body { padding: 0 0 30px; }
   .item { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
-  .squares { justify-content: flex-start; }
+  .lab-advice { flex-basis: 100%; }
 }
 @media (max-width: 620px) {
   :root { --nav: 60px; }
@@ -702,7 +720,14 @@ label.btn { cursor: pointer; }
   .moment::before { left: -26px; }
   .work-grid { grid-template-columns: minmax(0, 1fr); }
   .lead { font-size: 17px; }
-  .lab-head, .lab-foot, .score, .calc, .item { padding-inline: 18px; }
+  .lab-head, .lab-foot, .lab-status:not(:empty), .score, .calc > summary, .calc-body, .item { padding-inline: 18px; }
+  .score { grid-template-columns: minmax(0, 1fr); padding-bottom: 14px; }
+  .squares { grid-area: auto; }
+  .fold-toggle { justify-content: space-between; }
+  .calc > summary { grid-template-columns: minmax(0, 1fr) auto 13px; column-gap: 14px; min-height: 60px; }
+  .calc-kind { grid-area: 2 / 1; font-size: 13px; }
+  .calc .chip { grid-area: 1 / 2 / 3 / 3; }
+  .calc > summary::after { grid-area: 1 / 3 / 3 / 4; }
   .lab-head .btn, .lab-foot .btn { flex: 1 1 auto; }
   .tabs { flex-wrap: nowrap; gap: 20px; padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
   .tabs button { flex: none; font-size: 14.5px; }
@@ -906,19 +931,27 @@ label.btn { cursor: pointer; }
       </details></div></div></section>
   <section class="section" id="parser"><div class="wrap"><h2 class="section-title display" data-build="text">TRY MY PARSER</h2>
       <p class="lead" data-build="text">Open a Tableau workbook and see what it takes to move it. This browser version lists the data sources, sheets and calculated fields, then drafts the DAX. Your file is read on your own device and never uploaded.</p>
-      <div class="lab" id="lab" data-build="card">
+      <div class="lab" id="lab" data-build="card" hidden>
         <div class="lab-head">
           <p class="lab-file"><b id="lab-name" data-build="text"></b> <span id="lab-about" data-build="text"></span></p>
           <button class="btn" type="button" id="lab-sample" hidden>Back to the sample</button>
           <input class="offscreen" type="file" id="lab-input">
           <label class="btn btn-primary" for="lab-input" data-build="pill" data-paint="x">Open a Tableau file</label>
         </div>
-        <div id="lab-results"></div>
-        <div class="lab-foot">
-          <p class="lab-advice" id="lab-advice" role="status" data-build="text">The DAX is a draft. Test it against your Tableau numbers before you rely on it.</p>
-          <button class="btn" type="button" id="lab-copy" data-build="pill">Copy for Power BI</button>
-          <button class="btn" type="button" id="lab-save" data-build="pill">Download mapping</button>
-        </div>
+        <p class="lab-status" id="lab-status" role="status"></p>
+        <details class="fold" id="lab-details">
+          <summary class="score">
+            <span class="score-words" id="lab-score"></span>
+            <span class="squares" id="lab-squares" data-build="tags" aria-hidden="true"></span>
+            <span class="fold-toggle" data-build="pill"><span class="when-shut">Show details</span><span class="when-open">Hide details</span> <span class="case-toggle"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3.500V16.500M3.500 10H16.500"/></svg></span></span>
+          </summary>
+          <div id="lab-results"></div>
+          <div class="lab-foot">
+            <p class="lab-advice" id="lab-advice" role="status">The DAX is a draft. Test it against your Tableau numbers before you rely on it.</p>
+            <button class="btn" type="button" id="lab-copy">Copy for Power BI</button>
+            <button class="btn" type="button" id="lab-save">Download mapping</button>
+          </div>
+        </details>
       </div></div></section>
   <section class="section" id="stack"><div class="wrap"><h2 class="section-title display" data-build="text">WHAT I BUILD WITH</h2><div class="row" data-build="frame">
         <h3 data-build="text">Data &amp; BI</h3>
@@ -1097,6 +1130,8 @@ const PORTFOLIO_DATA = {
     line:  "Open a Tableau workbook and see what it takes to move it. This browser version lists the data sources, sheets and calculated fields, then drafts the DAX. Your file is read on your own device and never uploaded.",
     open:   "Open a Tableau file",
     sample: "Back to the sample",
+    show:   "Show details",               // the panel starts folded; this opens it
+    hide:   "Hide details",
     copy:   "Copy for Power BI",
     save:   "Download mapping",
     advice: "The DAX is a draft. Test it against your Tableau numbers before you rely on it."
@@ -1356,19 +1391,27 @@ function render(data) {
 
     parser: `<div class="wrap">${title(parser.title)}
       <p class="lead" data-build="text">${text(parser.line)}</p>
-      <div class="lab" id="lab" data-build="card">
+      <div class="lab" id="lab" data-build="card" hidden>
         <div class="lab-head">
           <p class="lab-file"><b id="lab-name" data-build="text"></b> <span id="lab-about" data-build="text"></span></p>
           <button class="btn" type="button" id="lab-sample" hidden>${text(parser.sample)}</button>
           <input class="offscreen" type="file" id="lab-input">
           <label class="btn btn-primary" for="lab-input" ${PAINTED}>${text(parser.open)}</label>
         </div>
-        <div id="lab-results"></div>
-        <div class="lab-foot">
-          <p class="lab-advice" id="lab-advice" role="status" data-build="text">${text(parser.advice)}</p>
-          <button class="btn" type="button" id="lab-copy" data-build="pill">${text(parser.copy)}</button>
-          <button class="btn" type="button" id="lab-save" data-build="pill">${text(parser.save)}</button>
-        </div>
+        <p class="lab-status" id="lab-status" role="status"></p>
+        <details class="fold" id="lab-details">
+          <summary class="score">
+            <span class="score-words" id="lab-score"></span>
+            <span class="squares" id="lab-squares" data-build="tags" aria-hidden="true"></span>
+            <span class="fold-toggle" data-build="pill"><span class="when-shut">${text(parser.show)}</span><span class="when-open">${text(parser.hide)}</span> <span class="case-toggle">${icon("plus")}</span></span>
+          </summary>
+          <div id="lab-results"></div>
+          <div class="lab-foot">
+            <p class="lab-advice" id="lab-advice" role="status">${text(parser.advice)}</p>
+            <button class="btn" type="button" id="lab-copy">${text(parser.copy)}</button>
+            <button class="btn" type="button" id="lab-save">${text(parser.save)}</button>
+          </div>
+        </details>
       </div></div>`,
 
     stack: `<div class="wrap">${title(stack.title)}${each(stack.rows, row => `<div class="row" data-build="frame">
@@ -1535,11 +1578,13 @@ function layout(p, room = 64, pad = "", step = room < 50 ? "  " : "    ") {
   if (line.length <= room || typeof p === "string") return line;
   if (p.held) return `(${layout(p.held, room - 2, pad, step)})`;
   if (p.sign) return p.parts.map((part, i) => (i ? `\n${deeper}${p.sign} ` : "") + layout(part, room - less - 2, deeper, step)).join("");
-  if (p.args.length === 1 && typeof p.args[0] === "string") return line;
-  const items = [], args = p.args, inside = a => layout(a, room - less, deeper, step);
+  const items = [], args = p.args, inside = a => layout(a, room - less - 1, deeper, step);   // 1 for the comma
   if (p.name === "SWITCH") {                                   // keep each test beside its answer
     items.push(inside(args[0]));
-    for (let i = 1; i < args.length; i += 2) items.push(i + 1 < args.length ? `${inside(args[i])}, ${inside(args[i + 1])}` : inside(args[i]));
+    for (let i = 1; i < args.length; i += 2) {
+      const test = inside(args[i]), answer = i + 1 < args.length && inside(args[i + 1]);
+      items.push(answer === false ? test : test + (test.includes("\n") || test.length + answer.length + 3 > room - less ? `,\n${deeper + step}` : ", ") + answer);
+    }
   } else items.push(...args.map(inside));
   return `${p.name}(\n${items.map(item => deeper + item).join(",\n")}\n${pad})`;
 }
@@ -2126,7 +2171,7 @@ return { open, read, tmdl, markdown, connector, STATUS, parse, _convert: convert
 })();
 
 /* The demo workbook. Real Tableau XML, invented business. It goes through the same reader as your own file. */
-const SAMPLE_WORKBOOK = `<?xml version='1.0' encoding='utf-8' ?><workbook source-build='2024.3.0' version='18.1'><datasources><datasource hasconnection='false' inline='true' name='Parameters' version='18.1'><column caption='Price Change' datatype='real' name='[Parameter 1]' param-domain-type='range' role='measure' type='quantitative' value='0.05'><calculation class='tableau' formula='0.05' /></column></datasource><datasource caption='Milk collection' inline='true' name='federated.1collections' version='18.1'><connection class='federated'><named-connections><named-connection caption='dairy' name='snowflake.1'><connection class='snowflake' dbname='DAIRY' schema='OPERATIONS' /></named-connection></named-connections><relation connection='snowflake.1' name='Collections' table='[OPERATIONS].[COLLECTIONS]' type='table' /><metadata-records><metadata-record class='column'><remote-name>Collection Date</remote-name><local-name>[Collection Date]</local-name><parent-name>[Collections]</parent-name><local-type>date</local-type></metadata-record><metadata-record class='column'><remote-name>Route</remote-name><local-name>[Route]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Village</remote-name><local-name>[Village]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Farmer ID</remote-name><local-name>[Farmer ID]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Litres</remote-name><local-name>[Litres]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Fat %</remote-name><local-name>[Fat %]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Price per Litre</remote-name><local-name>[Price per Litre]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Rejected Litres</remote-name><local-name>[Rejected Litres]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record></metadata-records></connection><column caption="Milk Value" datatype='real' name='[Calculation_01]' role='measure' type='quantitative'><calculation class='tableau' formula="[Litres] * [Price per Litre]" /></column><column caption="Average Price" datatype='real' name='[Calculation_02]' role='measure' type='quantitative'><calculation class='tableau' formula="SUM([Calculation_01]) / SUM([Litres])" /></column><column caption="Rejection Rate" datatype='real' name='[Calculation_03]' role='measure' type='quantitative'><calculation class='tableau' formula="ZN(SUM([Rejected Litres])) / SUM([Litres])" /></column><column caption="Active Farmers" datatype='integer' name='[Calculation_04]' role='measure' type='quantitative'><calculation class='tableau' formula="COUNTD([Farmer ID])" /></column><column caption="Quality Band" datatype='string' name='[Calculation_05]' role='dimension' type='nominal'><calculation class='tableau' formula='IF [Fat %] &gt;= 4.5 THEN "Premium"&#10;ELSEIF [Fat %] &gt;= 3.5 THEN "Standard"&#10;ELSE "Low fat" END' /></column><column caption="Premium Litres" datatype='real' name='[Calculation_06]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [Calculation_05] = "Premium" THEN [Litres] END)' /></column><column caption="Collection Month" datatype='date' name='[Calculation_07]' role='dimension' type='nominal'><calculation class='tableau' formula="DATETRUNC('month', [Collection Date])" /></column><column caption="Value at New Price" datatype='real' name='[Calculation_08]' role='measure' type='quantitative'><calculation class='tableau' formula="SUM([Litres] * [Price per Litre] * (1 + [Parameters].[Parameter 1]))" /></column><column caption="First Collection" datatype='date' name='[Calculation_09]' role='dimension' type='nominal'><calculation class='tableau' formula="{ FIXED [Farmer ID] : MIN([Collection Date]) }" /></column><column caption="Running Litres" datatype='real' name='[Calculation_10]' role='measure' type='quantitative'><calculation class='tableau' formula="RUNNING_SUM(SUM([Litres]))" /></column><column caption="Change on Last Month" datatype='real' name='[Calculation_11]' role='measure' type='quantitative'><calculation class='tableau' formula="(SUM([Litres]) - LOOKUP(SUM([Litres]), -1)) / LOOKUP(SUM([Litres]), -1)" /></column><column caption="Route Code" datatype='string' name='[Calculation_12]' role='dimension' type='nominal'><calculation class='tableau' formula="REGEXP_EXTRACT([Route], '^([A-Z]+)')" /></column></datasource><datasource caption='Route targets' inline='true' name='federated.1targets' version='18.1'><connection class='federated'><named-connections><named-connection caption='targets' name='excel-direct.1'><connection class='excel-direct' filename='route-targets.xlsx' /></named-connection></named-connections><relation connection='excel-direct.1' name='Targets' table='[Targets$]' type='table' /><metadata-records><metadata-record class='column'><remote-name>Month</remote-name><local-name>[Month]</local-name><parent-name>[Targets]</parent-name><local-type>date</local-type></metadata-record><metadata-record class='column'><remote-name>Route</remote-name><local-name>[Route]</local-name><parent-name>[Targets]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Target Litres</remote-name><local-name>[Target Litres]</local-name><parent-name>[Targets]</parent-name><local-type>real</local-type></metadata-record></metadata-records></connection></datasource></datasources><worksheets><worksheet name="Litres by route"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Route]' /><column datatype='real' name='[Litres]' /><column datatype='real' name='[Calculation_03]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Bar' /></pane></panes><rows>[federated.1collections].[none:Route:nk]</rows><cols>[federated.1collections].[sum:Litres:qk]</cols></table></worksheet><worksheet name="Daily collection"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Litres]' /><column datatype='real' name='[Collection Date]' /><column datatype='real' name='[Calculation_10]' /></datasource-dependencies></view><panes><pane><mark class='Automatic' /></pane></panes><rows>[federated.1collections].[sum:Litres:qk]</rows><cols>[federated.1collections].[tdy:Collection Date:qk]</cols></table></worksheet><worksheet name="Quality mix"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Litres]' /><column datatype='real' name='[Calculation_05]' /><column datatype='real' name='[Calculation_07]' /><column datatype='real' name='[Calculation_06]' /></datasource-dependencies></view><panes><pane><mark class='Area' /></pane></panes><rows>[federated.1collections].[sum:Litres:qk]</rows><cols>[federated.1collections].[none:Collection Month:qk]</cols></table></worksheet><worksheet name="Rejection heat map"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Village]' /><column datatype='real' name='[Collection Date]' /><column datatype='real' name='[Calculation_03]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Square' /></pane></panes><rows>[federated.1collections].[none:Village:nk]</rows><cols>[federated.1collections].[mn:Collection Date:ok]</cols></table></worksheet><worksheet name="Farmer detail"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Farmer ID]' /><column datatype='real' name='[Calculation_09]' /><column datatype='real' name='[Calculation_04]' /><column datatype='real' name='[Calculation_02]' /><column datatype='real' name='[Calculation_01]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Text' /></pane></panes><rows>[federated.1collections].[none:Farmer ID:nk]</rows><cols>[federated.1collections].[:Measure Names]</cols></table></worksheet><worksheet name="What-if price"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Route]' /><column datatype='real' name='[Calculation_08]' /></datasource-dependencies></view><panes><pane><mark class='Automatic' /></pane></panes><rows>[federated.1collections].[usr:Value at New Price:qk]</rows><cols>[federated.1collections].[none:Route:nk]</cols></table></worksheet></worksheets><dashboards><dashboard name='Collection overview'><zones><zone name='Litres by route' /><zone name='Daily collection' /><zone name='Quality mix' /><zone name='Rejection heat map' /></zones></dashboard><dashboard name='Farmer view'><zones><zone name='Farmer detail' /><zone name='What-if price' /></zones></dashboard></dashboards></workbook>`;
+const SAMPLE_WORKBOOK = `<?xml version='1.0' encoding='utf-8' ?><workbook source-build='2024.3.0' version='18.1'><datasources><datasource hasconnection='false' inline='true' name='Parameters' version='18.1'><column caption='Price Change' datatype='real' name='[Parameter 1]' param-domain-type='range' role='measure' type='quantitative' value='0.05'><calculation class='tableau' formula='0.05' /></column></datasource><datasource caption='Milk collection' inline='true' name='federated.1collections' version='18.1'><connection class='federated'><named-connections><named-connection caption='dairy' name='snowflake.1'><connection class='snowflake' dbname='DAIRY' schema='OPERATIONS' /></named-connection></named-connections><relation connection='snowflake.1' name='Collections' table='[OPERATIONS].[COLLECTIONS]' type='table' /><metadata-records><metadata-record class='column'><remote-name>Collection Date</remote-name><local-name>[Collection Date]</local-name><parent-name>[Collections]</parent-name><local-type>date</local-type></metadata-record><metadata-record class='column'><remote-name>Route</remote-name><local-name>[Route]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Village</remote-name><local-name>[Village]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Farmer ID</remote-name><local-name>[Farmer ID]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Litres</remote-name><local-name>[Litres]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Fat %</remote-name><local-name>[Fat %]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Price per Litre</remote-name><local-name>[Price per Litre]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Rejected Litres</remote-name><local-name>[Rejected Litres]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record></metadata-records></connection><column caption="Quality Band" datatype='string' name='[Calculation_05]' role='dimension' type='nominal'><calculation class='tableau' formula='IF [Fat %] &gt;= 4.5 THEN "Premium"&#10;ELSEIF [Fat %] &gt;= 3.5 THEN "Standard"&#10;ELSE "Low fat" END' /></column><column caption="Milk Value" datatype='real' name='[Calculation_01]' role='measure' type='quantitative'><calculation class='tableau' formula="[Litres] * [Price per Litre]" /></column><column caption="Average Price" datatype='real' name='[Calculation_02]' role='measure' type='quantitative'><calculation class='tableau' formula="SUM([Calculation_01]) / SUM([Litres])" /></column><column caption="Rejection Rate" datatype='real' name='[Calculation_03]' role='measure' type='quantitative'><calculation class='tableau' formula="ZN(SUM([Rejected Litres])) / SUM([Litres])" /></column><column caption="Active Farmers" datatype='integer' name='[Calculation_04]' role='measure' type='quantitative'><calculation class='tableau' formula="COUNTD([Farmer ID])" /></column><column caption="Premium Litres" datatype='real' name='[Calculation_06]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [Calculation_05] = "Premium" THEN [Litres] END)' /></column><column caption="Collection Month" datatype='date' name='[Calculation_07]' role='dimension' type='nominal'><calculation class='tableau' formula="DATETRUNC('month', [Collection Date])" /></column><column caption="Value at New Price" datatype='real' name='[Calculation_08]' role='measure' type='quantitative'><calculation class='tableau' formula="SUM([Litres] * [Price per Litre] * (1 + [Parameters].[Parameter 1]))" /></column><column caption="First Collection" datatype='date' name='[Calculation_09]' role='dimension' type='nominal'><calculation class='tableau' formula="{ FIXED [Farmer ID] : MIN([Collection Date]) }" /></column><column caption="Running Litres" datatype='real' name='[Calculation_10]' role='measure' type='quantitative'><calculation class='tableau' formula="RUNNING_SUM(SUM([Litres]))" /></column><column caption="Change on Last Month" datatype='real' name='[Calculation_11]' role='measure' type='quantitative'><calculation class='tableau' formula="(SUM([Litres]) - LOOKUP(SUM([Litres]), -1)) / LOOKUP(SUM([Litres]), -1)" /></column><column caption="Route Code" datatype='string' name='[Calculation_12]' role='dimension' type='nominal'><calculation class='tableau' formula="REGEXP_EXTRACT([Route], '^([A-Z]+)')" /></column></datasource><datasource caption='Route targets' inline='true' name='federated.1targets' version='18.1'><connection class='federated'><named-connections><named-connection caption='targets' name='excel-direct.1'><connection class='excel-direct' filename='route-targets.xlsx' /></named-connection></named-connections><relation connection='excel-direct.1' name='Targets' table='[Targets$]' type='table' /><metadata-records><metadata-record class='column'><remote-name>Month</remote-name><local-name>[Month]</local-name><parent-name>[Targets]</parent-name><local-type>date</local-type></metadata-record><metadata-record class='column'><remote-name>Route</remote-name><local-name>[Route]</local-name><parent-name>[Targets]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Target Litres</remote-name><local-name>[Target Litres]</local-name><parent-name>[Targets]</parent-name><local-type>real</local-type></metadata-record></metadata-records></connection></datasource></datasources><worksheets><worksheet name="Litres by route"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Route]' /><column datatype='real' name='[Litres]' /><column datatype='real' name='[Calculation_03]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Bar' /></pane></panes><rows>[federated.1collections].[none:Route:nk]</rows><cols>[federated.1collections].[sum:Litres:qk]</cols></table></worksheet><worksheet name="Daily collection"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Litres]' /><column datatype='real' name='[Collection Date]' /><column datatype='real' name='[Calculation_10]' /></datasource-dependencies></view><panes><pane><mark class='Automatic' /></pane></panes><rows>[federated.1collections].[sum:Litres:qk]</rows><cols>[federated.1collections].[tdy:Collection Date:qk]</cols></table></worksheet><worksheet name="Quality mix"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Litres]' /><column datatype='real' name='[Calculation_05]' /><column datatype='real' name='[Calculation_07]' /><column datatype='real' name='[Calculation_06]' /></datasource-dependencies></view><panes><pane><mark class='Area' /></pane></panes><rows>[federated.1collections].[sum:Litres:qk]</rows><cols>[federated.1collections].[none:Collection Month:qk]</cols></table></worksheet><worksheet name="Rejection heat map"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Village]' /><column datatype='real' name='[Collection Date]' /><column datatype='real' name='[Calculation_03]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Square' /></pane></panes><rows>[federated.1collections].[none:Village:nk]</rows><cols>[federated.1collections].[mn:Collection Date:ok]</cols></table></worksheet><worksheet name="Farmer detail"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Farmer ID]' /><column datatype='real' name='[Calculation_09]' /><column datatype='real' name='[Calculation_04]' /><column datatype='real' name='[Calculation_02]' /><column datatype='real' name='[Calculation_01]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Text' /></pane></panes><rows>[federated.1collections].[none:Farmer ID:nk]</rows><cols>[federated.1collections].[:Measure Names]</cols></table></worksheet><worksheet name="What-if price"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Route]' /><column datatype='real' name='[Calculation_08]' /></datasource-dependencies></view><panes><pane><mark class='Automatic' /></pane></panes><rows>[federated.1collections].[usr:Value at New Price:qk]</rows><cols>[federated.1collections].[none:Route:nk]</cols></table></worksheet></worksheets><dashboards><dashboard name='Collection overview'><zones><zone name='Litres by route' /><zone name='Daily collection' /><zone name='Quality mix' /><zone name='Rejection heat map' /></zones></dashboard><dashboard name='Farmer view'><zones><zone name='Farmer detail' /><zone name='What-if price' /></zones></dashboard></dashboards></workbook>`;
 </script>
 
 <script>
@@ -3001,14 +3046,17 @@ const swarm = (() => {
 
 /* ============================================================================
    D. LAB
-   The parser section. TableauReader does the reading; this shows the result and
-   hands new rows to the crew, so the cursors type out the DAX.
+   The parser section. TableauReader does the reading; this shows the result.
+   It starts folded: the score is in view, and the rows open on request. Opening
+   your own file unfolds it, and the crew builds what was found.
    ========================================================================= */
 const lab = (() => {
-  const { text, safe } = renderPage, FIRST = 6;
-  const root = $("#lab"), results = $("#lab-results"), advice = $("#lab-advice"), input = $("#lab-input");
+  const { text, safe } = renderPage, FIRST = 12;
+  const root = $("#lab"), fold = $("#lab-details"), results = $("#lab-results"), advice = $("#lab-advice"), input = $("#lab-input");
   const count = (n, one, many = one + "s") => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
-  let book = null, tab = "formulas", all = false, own = false, timer = 0;
+  let book = null, tab = "formulas", own = false, timer = 0;
+  let building = false;                                        // true while writing rows for the crew to build
+  let unseen = true;                                           // these rows have not been unfolded yet
 
   const TABS = {
     formulas:   { label: () => count(book.calcs.length, "formula"), rows: () => book.calcs, row: formula, none: "This workbook has no calculated fields. The other tabs still show its data sources, sheets and dashboards." },
@@ -3016,18 +3064,21 @@ const lab = (() => {
     sheets:     { label: () => count(book.sheets.length, "sheet"), rows: () => book.sheets, row: sheet, none: "This file has no sheets. A .tds or .tdsx file only holds a data source." },
     dashboards: { label: () => count(book.dashboards.length, "dashboard"), rows: () => book.dashboards, row: dashboard, none: "This workbook has no dashboards." }
   };
-  const words = 'data-build="text"';
+  const by = kind => building ? `data-build="${kind}"` : "";
 
-  function formula(calc) {
+  // One line per formula. The first is open, as an example of what is inside.
+  function formula(calc, i) {
     // how many characters fit on a line of DAX, from the column widths in the stylesheet
-    const wide = innerWidth > 960, room = Math.max(30, Math.floor(wide ? (root.clientWidth - 402) * .537 / 7.5 : (root.clientWidth - 48) / 7.5));
-    const idle = book.sheets.length && !calc.usedOn.size;
-    return `<article class="calc" data-build="frame">
-      <div><h4 ${words}>${text(calc.name)}</h4><small ${words}>${calc.kind}${idle ? ", not used on any sheet" : ""}</small></div>
-      <pre class="code code-tableau" data-from="Tableau" ${words}>${safe(calc.shown)}</pre>
-      <div class="calc-out">${calc.dax ? `<pre class="code code-dax" data-from="DAX" ${words}>${safe(calc.write(room))}</pre>` : ""}${calc.notes.map(note => `<p class="calc-note" ${words}>${text(note)}</p>`).join("")}</div>
-      <span class="chip chip-${calc.status}" data-build="pill"${calc.status === "ready" ? ' data-paint="x"' : ""}>${TableauReader.STATUS[calc.status]}</span>
-    </article>`;
+    const small = innerWidth <= 620, inner = root.clientWidth - (small ? 36 : 48);
+    const room = Math.max(28, Math.floor((innerWidth > 960 ? inner - 24 - (inner - 165) / 2.16 : inner) / (small ? 7.2 : 7.5)));
+    const idle = book.sheets.length && !calc.usedOn.size, typed = i ? "" : by("text");
+    return `<details class="calc" ${i ? "" : "open"} ${by("frame")}>
+      <summary><span class="calc-name" role="heading" aria-level="3" ${by("text")}>${text(calc.name)}</span>
+        <span class="calc-kind" ${by("text")}>${calc.kind}${idle ? ", not used on any sheet" : ""}</span>
+        <span class="chip chip-${calc.status}" ${by("pill")} ${building && calc.status === "ready" ? 'data-paint="x"' : ""}>${TableauReader.STATUS[calc.status]}</span></summary>
+      <div class="calc-body"><div><h4>Tableau</h4><pre class="code">${safe(calc.shown)}</pre></div>
+        <div><h4>${calc.dax ? "DAX" : "Power BI"}</h4>${calc.dax ? `<pre class="code code-dax" ${typed}>${safe(calc.write(room))}</pre>` : ""}${calc.notes.map(note => `<p class="calc-note">${text(note)}</p>`).join("")}</div></div>
+    </details>`;
   }
   const item = (name, small, middle, end) => `<article class="item"><div><h4>${text(name)}</h4>${small ? `<small>${text(small)}</small>` : ""}</div><p>${middle}</p><p>${end}</p></article>`;
   function source(s) {
@@ -3039,25 +3090,47 @@ const lab = (() => {
   function sheet(s) { return item(s.name, s.filters ? count(s.filters, "filter") : "", `${s.mark === "Automatic" ? "Automatic mark" : text(s.mark)}`, text(s.visual)); }
   function dashboard(d) { return item(d.name, "", d.sheets.length ? text(d.sheets.join(", ")) : "No sheets placed on it", `One report page, ${count(d.sheets.length, "visual")}`); }
 
-  function render(animate) {
-    const { ready, check, hand } = book.count, total = book.calcs.length, view = TABS[tab], rows = view.rows(), shown = all ? rows : rows.slice(0, FIRST);
-    const rest = [check && `${check} to check`, hand && `${hand} by hand`].filter(Boolean).join(", ");
+  function score() {
+    const { ready, check, hand } = book.count, total = book.calcs.length;
+    const rest = total ? [check && `${check} to check`, hand && `${hand} by hand`] : [[book.sources, "source"], [book.sheets, "sheet"], [book.dashboards, "dashboard"]].map(([list, word]) => list.length && count(list.length, word));
+    $("#lab-score").innerHTML = `<strong data-build="text">${total ? `${ready} of ${count(total, "formula")} converted` : "No formulas to convert"}</strong> <span class="score-rest" data-build="text">${rest.filter(Boolean).join(", ") || "Nothing left to check by hand"}</span>`;
+    $("#lab-squares").innerHTML = book.calcs.slice(0, 200).map(calc => `<i class="${calc.status}" title="${safe(calc.name)}"></i>`).join("");
+    $("#lab-squares").hidden = !total;
+  }
+  function render() {
+    const view = TABS[tab], rows = view.rows();
     results.innerHTML = `
-      ${total ? `<div class="score"><div><strong ${words}>${ready} of ${count(total, "formula")} converted</strong><p class="score-rest" ${words}>${rest || "Nothing left to check by hand"}</p></div>
-        <div class="squares" data-build="tags" aria-hidden="true">${book.calcs.slice(0, 200).map(calc => `<i class="${calc.status}" title="${safe(calc.name)}"></i>`).join("")}</div></div>` : ""}
       <div class="tabs" role="tablist" aria-label="What the workbook contains">${Object.entries(TABS).map(([key, { label }]) => `<button type="button" role="tab" id="tab-${key}" data-tab="${key}" aria-selected="${key === tab}" aria-controls="lab-panel" tabindex="${key === tab ? 0 : -1}">${label()}</button>`).join("")}</div>
-      <div id="lab-panel" role="tabpanel" aria-labelledby="tab-${tab}">${tab === "formulas" && total ? `<div class="calc-head" aria-hidden="true"><span>Field</span><span>Tableau</span><span>DAX</span></div>` : ""}${shown.map(view.row).join("") || `<p class="empty">${view.none}</p>`}
-        ${rows.length > shown.length ? `<button class="more" type="button" id="lab-more">Show all ${rows.length}</button>` : ""}</div>`;
-    stage(results, animate);
+      <div id="lab-panel" role="tabpanel" aria-labelledby="tab-${tab}">${rows.slice(0, FIRST).map(view.row).join("") || `<p class="empty">${view.none}</p>`}
+        ${rows.length > FIRST ? `<button class="more" type="button" id="lab-more">Show all ${rows.length}</button>` : ""}</div>`;
   }
   function show(next, isOwn, animate) {
-    book = next; own = isOwn; tab = next.calcs.length ? "formulas" : next.sources.length ? "sources" : "formulas"; all = false;
+    book = next; own = isOwn; tab = next.calcs.length ? "formulas" : next.sources.length ? "sources" : "formulas";
     $("#lab-name").textContent = book.file;
     $("#lab-about").textContent = own ? `Tableau ${book.version || "file"} format, read on this device` : "A sample workbook, made up for this demo";
     $("#lab-sample").hidden = !own;
+    $("#lab-status").textContent = "";
     say(DATA.parser.advice);
     $("#lab-copy").disabled = !book.calcs.some(calc => calc.dax && calc.kind !== "Visual calculation");
-    render(animate);
+    if (own) fold.open = true;                                 // they asked for this one, so show it all
+    building = animate && fold.open;
+    unseen = !building;
+    score();
+    render();
+    building = false;
+    stage(fold, animate);
+  }
+  function pick(next) {
+    tab = next;
+    render();
+    stage(results, false);
+    $(`#tab-${tab}`).focus({ preventScroll: true });
+  }
+  function showAll(button) {
+    const view = TABS[tab], rows = view.rows().slice(FIRST).map((row, i) => view.row(row, i + FIRST)).join("");
+    button.insertAdjacentHTML("beforebegin", rows);            // rows already opened stay open
+    button.remove();
+    ($(`.calc:nth-of-type(${FIRST + 1}) summary`, results) || $(`#tab-${tab}`)).focus({ preventScroll: true });
   }
   function say(message, seconds) {
     clearTimeout(timer);
@@ -3066,18 +3139,19 @@ const lab = (() => {
   }
   async function take(file) {
     if (!file) return;
-    say(`Reading ${file.name}...`);
+    const status = $("#lab-status"), slow = setTimeout(() => { status.textContent = `Reading ${file.name}...`; }, 250);
     try {
       show(await TableauReader.open(file), true, true);
       root.scrollIntoView();                                   // give the result the whole screen
     } catch (error) {
-      say(error.message === "old-browser" ? "This browser cannot unpack packaged workbooks. Save yours as a .twb and open that." : "That is not a Tableau file. Choose a .twb, .twbx, .tds or .tdsx.");
-    }
+      status.textContent = error.message === "old-browser" ? "This browser cannot unpack packaged workbooks. Save yours as a .twb and open that." : `${file.name} is not a Tableau file. Choose a .twb, .twbx, .tds or .tdsx.`;
+    } finally { clearTimeout(slow); }
     input.value = "";
   }
   const sample = animate => show(TableauReader.read(SAMPLE_WORKBOOK, "dairy-operations.twb"), false, animate);
 
   function mount() {
+    root.hidden = false;                                       // without JavaScript the panel would be an empty box
     // Phones grey out file types they do not know, so only filter where there is a mouse
     if (matchMedia("(pointer: fine)").matches) input.accept = ".twb,.twbx,.tds,.tdsx";
     input.addEventListener("change", () => take(input.files[0]));
@@ -3088,19 +3162,26 @@ const lab = (() => {
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 4000);
     });
+    fold.addEventListener("toggle", () => {                    // first look: the rows are there at once, the crew adds the yellow
+      if (!fold.open || !unseen) return;
+      unseen = false;
+      if (calm) return;
+      results.querySelectorAll(".chip-ready").forEach(chip => { chip.dataset.paint = "x"; chip.classList.add("is-raw"); });
+      drawn.observe(results);
+    });
+    const drawn = new IntersectionObserver(entries => {        // the rows have no size until the browser has drawn the open panel
+      if (!entries[entries.length - 1].isIntersecting) return;
+      drawn.disconnect();
+      stage(results, true);
+    });
     results.addEventListener("click", event => {
       const button = event.target.closest("button");
-      if (!button) return;
-      if (button.id === "lab-more") all = true; else { tab = button.dataset.tab; all = false; }
-      render(false);
-      $(`#tab-${tab}`).focus({ preventScroll: true });
+      if (button) button.id === "lab-more" ? showAll(button) : pick(button.dataset.tab);
     });
     results.addEventListener("keydown", event => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key], keys = Object.keys(TABS);
       if (!step || event.target.getAttribute("role") !== "tab") return;
-      tab = keys[(keys.indexOf(tab) + step + keys.length) % keys.length]; all = false;
-      render(false);
-      $(`#tab-${tab}`).focus({ preventScroll: true });
+      pick(keys[(keys.indexOf(tab) + step + keys.length) % keys.length]);
     });
     // A file can be dropped anywhere on the page
     const carriesFile = event => event.dataTransfer && [...event.dataTransfer.types].includes("Files");
