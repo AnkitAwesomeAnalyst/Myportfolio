@@ -10,8 +10,23 @@
 <link rel="canonical" href="https://ankitawesomeanalyst.github.io/Myportfolio/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ankitawesomeanalyst.github.io/Myportfolio/">
+<meta property="og:site_name" content="Ankit Raikwar">
 <meta property="og:title" content="Ankit Raikwar, Solution Architect">
-<meta property="og:description" content="Enterprise Microsoft Fabric platforms, Tableau-to-Power BI migrations, and analytics automation.">
+<meta property="og:description" content="Microsoft Fabric platforms, Tableau-to-Power BI migrations, and a Tableau parser you can try in your browser.">
+<meta property="og:image" content="https://ankitawesomeanalyst.github.io/Myportfolio/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Solution Architect Ankit, drawn by a crowd of labelled cursors on a black canvas">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Hide the page until the cursors take over. If anything fails, show it all.
+  document.documentElement.className = "js";
+  addEventListener("error", function (event) {
+    if (!event.message) return;
+    document.documentElement.className = "";
+    document.querySelectorAll(".is-wait, .is-raw").forEach(function (node) { node.classList.remove("is-wait", "is-raw"); });
+  });
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFE500'/%3E%3Cpath d='M9 7l5.2 18 3.6-7.4L25.4 15z' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,6 +83,7 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 ul, ol { list-style: none; }
 img, svg, canvas { display: block; }
+[hidden] { display: none !important; }
 ::selection { background: var(--wire); color: #fff; }
 :focus-visible { outline: 2px solid var(--wire); outline-offset: 4px; }
 
@@ -91,6 +107,7 @@ img, svg, canvas { display: block; }
 /* ==========================================================================
    BUILD STATES (added and removed by the engine)
    ========================================================================== */
+.js .nav > *, .js main > * { visibility: hidden; }              /* until the engine takes over; plain text without it */
 .is-wait { opacity: 0 !important; pointer-events: none !important; }
 [data-paint] { position: relative; }
 
@@ -131,6 +148,7 @@ img, svg, canvas { display: block; }
 .btn-primary.is-raw { background: transparent; border-color: var(--edge); color: var(--text); }
 .btn-small { height: 36px; padding: 0 15px; font-size: 13.5px; gap: 7px; }
 .btn-small svg { width: 13px; height: 13px; }
+.btn-large { height: 60px; padding: 0 34px; font-size: 18px; }
 
 .link {
   display: inline-block;
@@ -162,6 +180,24 @@ img, svg, canvas { display: block; }
 .wordmark { font-size: 24px; margin-right: auto; padding: 10px 0; }
 .nav .link { font-size: 15px; }
 
+/* First visit only: a way past the opening */
+.skip {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  z-index: 60;
+  height: 44px;
+  padding: 0 22px;
+  transform: translateX(-50%);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--bg);
+  font: 500 14px/1 var(--body);
+  animation: arrive .25s .3s backwards;
+}
+@keyframes arrive { from { opacity: 0; } }
+@media (hover: hover) { .skip:hover { border-color: var(--text); } }
+
 /* ==========================================================================
    HERO
    ========================================================================== */
@@ -185,8 +221,9 @@ img, svg, canvas { display: block; }
   width: max-content;
   font-size: calc(var(--fit) * 1cqw);
 }
-.hero-title .hollow { --fit: 20.6; line-height: .88; }
-.hero-title .solid { --fit: 33.4; line-height: .84; letter-spacing: -.06em; }
+.hero-title .hollow { --fit: 21.80; line-height: .88; }
+.hero-title .hollow + .hollow { --fit: 19.61; }
+.hero-title .solid { --fit: 37.89; line-height: .84; letter-spacing: -.06em; }
 .hollow {
   color: var(--bg);
   -webkit-text-stroke: 3px var(--accent);
@@ -336,7 +373,9 @@ img, svg, canvas { display: block; }
 .badge.is-raw { background: transparent; border-color: var(--edge); color: var(--text); }
 .card h3 { margin-top: 14px; font-size: 24px; line-height: 1; letter-spacing: -.035em; }
 .card p { margin-top: 12px; font-size: 14.5px; line-height: 1.55; color: #a9a9af; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 20px; }
+.card-foot { display: grid; gap: 10px; margin-top: auto; padding-top: 18px; }
+.card-link { justify-self: start; font-size: 14.5px; font-weight: 500; background-size: 100% 1px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tags li {
   padding: 5px 9px;
   border: 1px solid var(--line);
@@ -398,6 +437,119 @@ img, svg, canvas { display: block; }
 @keyframes ink { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
 
 /* ==========================================================================
+   WHAT IT CHANGED
+   ========================================================================== */
+.case { position: relative; }
+.case::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+  transition: transform .6s cubic-bezier(.6, 0, .2, 1);
+}
+.case.is-wait::before { transform: scaleX(0); transition: none; }
+.case:last-child { border-bottom: 1px solid var(--line); }
+.case summary {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr) 44px;
+  column-gap: 24px;
+  align-items: center;
+  padding: 26px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.case summary::-webkit-details-marker { display: none; }
+.case-number { width: fit-content; font-size: clamp(56px, 7.4vw, 96px); line-height: .84; letter-spacing: -.04em; white-space: nowrap; color: var(--accent); }
+.case-number.is-raw { color: var(--text); }
+.case-number .coat { inset: 0; border: 0; background: none; color: var(--accent); }
+.case-words { display: grid; gap: 7px; justify-items: start; }
+.case-name { font-size: clamp(21px, 2.5vw, 32px); line-height: 1; letter-spacing: -.035em; }
+.case-line { font-size: 17px; line-height: 1.45; color: #c9c9ce; }
+.case-toggle { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--edge); border-radius: 50%; }
+.case-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; transition: transform .24s cubic-bezier(.3, 0, .1, 1); }
+.case[open] .case-toggle svg { transform: rotate(45deg); }
+.case-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; padding: 4px 68px 38px 354px; }
+.case-body h4 { margin-bottom: 6px; font: 400 13.5px/1.4 var(--mono); color: var(--muted); }
+.case-body p { font-size: 16px; line-height: 1.55; color: #c9c9ce; }
+.case-body .tags { grid-column: 1 / -1; }
+@media (hover: hover) { .case summary:hover .case-toggle { border-color: var(--text); } }
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cases { interpolate-size: allow-keywords; }
+    .case::details-content { height: 0; overflow: clip; transition: height .28s cubic-bezier(.3, 0, .1, 1), content-visibility .28s allow-discrete; }
+    .case[open]::details-content { height: auto; }
+  }
+}
+
+/* ==========================================================================
+   TRY MY PARSER
+   ========================================================================== */
+.lead { max-width: 66ch; margin: calc(-1 * clamp(8px, 1.4vw, 24px)) 0 36px; font-size: 18px; color: #c9c9ce; text-wrap: pretty; }
+.offscreen { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.offscreen:focus-visible + label { outline: 2px solid var(--wire); outline-offset: 4px; }
+label.btn { cursor: pointer; }
+.lab { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.lab-head, .lab-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px 24px; }
+.lab-head { border-bottom: 1px solid var(--line); }
+.lab-file { flex: 1 1 260px; min-width: 0; margin-right: auto; }
+.lab-file b { display: block; width: fit-content; max-width: 100%; font: 500 17px/1.35 var(--mono); overflow-wrap: anywhere; }
+.lab-file span { display: block; width: fit-content; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.lab .btn { height: 46px; padding: 0 22px; font-size: 15px; }
+.lab-foot { border-top: 1px solid var(--line); }
+.lab-advice { flex: 1 1 300px; margin-right: auto; font-size: 14.5px; line-height: 1.5; color: #a9a9af; }
+
+.score { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 24px; }
+.score strong { display: block; width: fit-content; font: 700 clamp(25px, 3vw, 36px)/1 var(--display); letter-spacing: -.035em; }
+.score-rest { width: fit-content; margin-top: 7px; font-size: 15px; line-height: 1.4; color: #a9a9af; }
+.squares { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 460px; }
+.squares i { width: 14px; height: 14px; border: 1px solid; }
+.squares .ready { background: var(--accent); border-color: var(--accent); }
+.squares .check { border-color: var(--text); }
+.squares .hand { border-color: #56565b; background: #56565b; }
+
+.tabs { display: flex; gap: 4px 26px; flex-wrap: wrap; padding: 0 24px; border-block: 1px solid var(--line); }
+.tabs button { height: 48px; border-bottom: 2px solid transparent; font-size: 15px; color: #a9a9af; }
+.tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--text); }
+@media (hover: hover) { .tabs button:hover { color: var(--text); } }
+
+.calc, .item { position: relative; display: grid; column-gap: 24px; padding: 20px 24px; }
+.calc { grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.16fr) 92px; }
+.item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); font-size: 15px; line-height: 1.5; }
+.calc + .calc, .item + .item { border-top: 1px solid var(--line); }
+.calc h4, .item h4 { width: fit-content; font: 600 15.5px/1.35 var(--body); overflow-wrap: anywhere; }
+.calc small, .item small { display: block; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.calc-head { display: grid; column-gap: 24px; grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1.16fr) 92px; padding: 13px 24px 0; font-size: 13px; color: var(--muted); }
+.code { max-height: 420px; overflow: auto; font: 400 12.5px/1.6 var(--mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; color: #a9a9af; }
+.code-dax { color: var(--text); }
+.calc-note { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: #a9a9af; }
+.calc-note:first-child { margin-top: 0; }
+.chip { justify-self: end; align-self: start; padding: 5px 8px; border: 1px solid var(--edge); border-radius: 4px; font: 500 11px/1 var(--mono); white-space: nowrap; }
+.chip-ready { background: var(--accent); border-color: var(--accent); color: #000; }
+.chip-ready.is-raw { background: transparent; border-color: var(--edge); color: var(--text); }
+.chip-check { border-color: var(--text); }
+.chip-hand { color: #a9a9af; }
+.more { display: block; width: 100%; height: 52px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 500; }
+@media (hover: hover) { .more:hover { background: #111113; } }
+.empty { padding: 28px 24px; color: #a9a9af; }
+
+/* Holding a file over the page selects the panel, the way a frame accepts a drop */
+.lab.is-over { outline: 1px solid var(--wire); outline-offset: 3px; }
+.lab.is-over::after {
+  content: "Drop it here";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 11px);
+  padding: 5px 8px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: var(--wire);
+  color: #fff;
+  font: 500 11px/1 var(--mono);
+}
+
+/* ==========================================================================
    WHAT I BUILD WITH
    ========================================================================== */
 .row {
@@ -439,11 +591,16 @@ img, svg, canvas { display: block; }
    CONTACT
    ========================================================================== */
 .contact { padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(72px, 9vw, 120px); text-align: center; scroll-margin-top: -56px; }
-.swarm { height: clamp(230px, 29vw, 440px); touch-action: pan-y; cursor: crosshair; }
-.swarm canvas { width: 100%; height: 100%; }
+.swarm { position: relative; height: clamp(230px, 29vw, 440px); }
+.swarm canvas { width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+.swarm-toggle { position: absolute; right: var(--pad); bottom: 0; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid transparent; border-radius: 50%; color: var(--muted); }
+.swarm-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.swarm-toggle .when-paused, .swarm-toggle.is-paused .when-playing { display: none; }
+.swarm-toggle.is-paused .when-paused { display: block; }
+@media (hover: hover) { .swarm-toggle:hover { border-color: var(--edge); color: var(--text); } }
 .contact .section-title { margin: clamp(18px, 3vw, 36px) auto 0; font-size: clamp(42px, 7.2vw, 92px); }
 .contact-line { max-width: 76ch; margin: 24px auto 0; text-wrap: balance; font-size: 18px; color: #c9c9ce; }
-.contact .btn { margin-top: 32px; height: 60px; padding: 0 36px; font-size: 18px; }
+.contact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
 .contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 32px; margin-top: 26px; font-size: 16px; }
 
 /* ==========================================================================
@@ -480,9 +637,6 @@ img, svg, canvas { display: block; }
   opacity: .75;
 }
 
-noscript { display: block; max-width: 60ch; margin: 20vh auto; padding: 0 20px; }
-noscript a { color: var(--accent); }
-
 /* ==========================================================================
    RESPONSIVE
    ========================================================================== */
@@ -497,6 +651,14 @@ noscript a { color: var(--accent); }
   .hero-side { grid-template-columns: minmax(0, 240px) minmax(0, 320px); column-gap: 44px; }
   .about-grid { grid-template-columns: minmax(0, 1fr); row-gap: 64px; }
   .timeline { max-width: 640px; gap: 40px; }
+  .case summary { grid-template-columns: 220px minmax(0, 1fr) 44px; }
+  .case-body { padding: 4px 0 34px 244px; grid-template-columns: minmax(0, 1fr); }
+  .calc-head { display: none; }
+  .code { max-height: none; }
+  .calc { grid-template-columns: minmax(0, 1fr) auto; row-gap: 12px; }
+  .calc .chip { grid-area: 1 / 2; }
+  .calc .code-tableau, .calc-out { grid-column: 1 / -1; }
+  .code::before { content: attr(data-from); display: block; margin-bottom: 3px; font: 400 12.5px/1.4 var(--body); color: var(--muted); }
   .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -504,11 +666,19 @@ noscript a { color: var(--accent); }
   .row h3 { padding-top: 0; }
   .stat { flex-direction: column; align-items: flex-start; gap: 9px; padding: 20px 8px 18px 0; }
   .stat-label { font-size: 13px; }
+  .case summary { grid-template-columns: minmax(0, 1fr) 44px; row-gap: 14px; padding: 24px 0; }
+  .case-number { grid-column: 1; }
+  .case-words { grid-column: 1; grid-row: 2; }
+  .case-toggle { grid-column: 2; grid-row: 1; }
+  .case-body { padding: 0 0 30px; }
+  .item { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .squares { justify-content: flex-start; }
 }
 @media (max-width: 620px) {
   :root { --nav: 60px; }
   body { font-size: 16px; }
   .nav .wrap { gap: 15px; }
+  .nav .link-wide { display: none; }
   .nav .link { font-size: 14px; }
   .wordmark { font-size: 21px; }
   .replay-label { display: none; }
@@ -531,6 +701,13 @@ noscript a { color: var(--accent); }
   .moment { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   .moment::before { left: -26px; }
   .work-grid { grid-template-columns: minmax(0, 1fr); }
+  .lead { font-size: 17px; }
+  .lab-head, .lab-foot, .score, .calc, .item { padding-inline: 18px; }
+  .lab-head .btn, .lab-foot .btn { flex: 1 1 auto; }
+  .tabs { flex-wrap: nowrap; gap: 20px; padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; font-size: 14.5px; }
+  .code { font-size: 12px; }
+  .contact-actions .btn { flex: 0 1 260px; }
   .pill { height: 38px; padding: 0 15px; font-size: 14px; }
   .pills { gap: 8px; }
 }
@@ -545,29 +722,227 @@ noscript a { color: var(--accent); }
 }
 @media print {
   .is-wait { opacity: 1 !important; }
-  #overlay, #intro, .swarm { display: none !important; }
+  #overlay, #intro, .swarm, .skip, #replay, .lab-foot .btn { display: none !important; }
 }
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ankit Raikwar","jobTitle":"Technology Specialist and Lead BI Developer","worksFor":{"@type":"Organization","name":"Xoriant"},"address":{"@type":"PostalAddress","addressLocality":"Pune","addressCountry":"IN"},"url":"https://ankitawesomeanalyst.github.io/Myportfolio/","email":"mailto:ankit.raikwar2010@gmail.com","description":"Technology Specialist & Lead BI Developer at Xoriant in Pune. I architect enterprise Microsoft Fabric platforms, lead large-scale Tableau-to-Power BI migrations, and automate analytics workflows with Python & agentic AI.","sameAs":["https://www.linkedin.com/in/ankit-raikwar-9310b887/","https://github.com/AnkitAwesomeAnalyst"],"knowsAbout":["MICROSOFT FABRIC","POWER BI / DAX","Tabular Editor","Alteryx","OneLake","Medallion Architecture","Direct Lake","Power Automate","SQL","PYTHON","PostgreSQL","T-SQL","Snowflake","Teradata","GCP","POWER BI MCP","TMDL / PBIP","n8n","GitHub Copilot","VS Code","Google Apps Script","Salesforce","HubSpot"]}</script>
 </head>
 
 <body>
-<header class="nav" id="nav"></header>
+<button class="skip" type="button" id="skip" hidden>Skip</button>
+<header class="nav" id="nav"><nav class="wrap" aria-label="Main">
+      <a class="wordmark display" href="#top" data-build="text">ANKIT.</a>
+      <a class="link" href="#about" data-build="text">About</a><a class="link" href="#work" data-build="text">Work</a><a class="link link-wide" href="#parser" data-build="text">Parser</a><a class="link" href="#stack" data-build="text">Stack</a><a class="link" href="#contact" data-build="text">Contact</a>
+      <button class="btn btn-primary btn-small" type="button" id="replay" aria-label="Replay Build" data-build="pill" data-paint="x"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 3.2v3.6H9.4M12.7 6.6A5.2 5.2 0 1 0 13.1 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="replay-label">Replay Build</span></button>
+    </nav></header>
 <main>
-  <section class="hero" id="top"></section>
-  <section class="section" id="about"></section>
-  <section class="section" id="work"></section>
-  <section class="section" id="stack"></section>
-  <section class="section contact" id="contact"></section>
+  <section class="hero" id="top"><div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="kicker" data-build="text">Hello, I’m</p>
+          <h1 class="hero-title display"><span class="hollow" data-build="text" data-paint="x">SOLUTION</span> <span class="hollow" data-build="text" data-paint="x">ARCHITECT</span> <span class="solid" data-build="text">ANKIT.</span></h1>
+          <p class="bio" data-build="text">Technology Specialist &amp; Lead BI Developer at Xoriant in Pune. I architect enterprise Microsoft Fabric platforms, lead large-scale Tableau-to-Power BI migrations, and automate analytics workflows with Python &amp; agentic AI.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#work" data-build="pill" data-paint="x">See my work</a>
+            <a class="btn" href="#parser" data-build="pill">Try my parser</a>
+            
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="portrait" data-build="portrait">
+            <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Crect%20width%3D%22240%22%20height%3D%22240%22%20fill%3D%22%23161618%22%2F%3E%0A%3Cg%20fill%3D%22%23f5f5f5%22%20fill-rule%3D%22evenodd%22%3E%3Cpath%20d%3D%22M36%20163L69%2077H91L124%20163H104L97%20143H63L56%20163ZM69%20127H91L80%2095Z%22%2F%3E%0A%3Cpath%20d%3D%22M135%20163V77H172A28%2028%200%200%201%20180%20132L200%20163H177L160%20134H154V163ZM154%2093V118H170A12.500%2012.500%200%200%200%20170%2093Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="Portrait of Ankit Raikwar" width="480" height="480">
+            <svg class="ring" data-paint="ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="49"/><circle class="paint" cx="50" cy="50" r="49" pathLength="1" transform="rotate(-90 50 50)"/></svg>
+          </div>
+          <div class="now-side">
+            <h2 class="now-title" data-build="text">Currently</h2>
+            <ul class="now-list"><li class="now" data-build="card"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 7h14v9.5H3zM7.2 7V4.8c0-.7.6-1.3 1.3-1.3h3c.7 0 1.3.6 1.3 1.3V7M3 11.2h14"/></svg><span data-type>Xoriant — Lead BI Developer</span></li><li class="now" data-build="card"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3l7.2 3.7L10 10.4 2.8 6.7zM2.8 10.2L10 13.9l7.2-3.7M2.8 13.6L10 17.3l7.2-3.7"/></svg><span data-type>Migrating 1,000+ reports to Fabric</span></li><li class="now" data-build="card"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.4c.9 5.2 2.4 6.7 7.6 7.6-5.2.9-6.7 2.4-7.6 7.6-.9-5.2-2.4-6.7-7.6-7.6 5.2-.9 6.7-2.4 7.6-7.6z"/></svg><span data-type>Building with AI &amp; MCP automation</span></li></ul>
+          </div>
+        </div>
+      </div>
+      <ul class="stats" data-build="frame"><li class="stat"><span class="stat-value display" data-build="text">1000+</span> <span class="stat-label" data-build="text">Reports migrated</span></li><li class="stat"><span class="stat-value display" data-build="text">12+</span> <span class="stat-label" data-build="text">Years in business &amp; data</span></li><li class="stat"><span class="stat-value display" data-build="text">2014</span> <span class="stat-label" data-build="text">Building since</span></li></ul>
+    </div></section>
+  <section class="section" id="about"><div class="wrap"><h2 class="section-title display" data-build="text">HOW I GOT HERE</h2>
+      <div class="about-grid">
+        <div class="story"><p data-build="text">I came to data through sales. After an <strong>MBA in Marketing Analytics</strong> I worked as a sales manager, where a number only mattered if someone could act on it.</p><p data-build="text">In 2017 I co-founded <strong>Arham Farms</strong>, a dairy venture, and built and scaled its supply chain end to end in <strong>partnership with Amul</strong>. Milk doesn’t wait for a weekly report, so the operation ran on automated Python scripts.</p>
+          <blockquote class="quote" data-build="text" data-paint="y">“Automation isn’t a shortcut—it’s how you migrate 1,000+ reports without losing sleep or accuracy.”</blockquote>
+          <p data-build="text">In 2021 I moved into analytics for good: business analysis first, then <strong>enterprise BI</strong> and <strong>dimensional modeling</strong>, and now <strong>Microsoft Fabric solution architecture</strong>. It is still supply chain work. The product is data, and it has to arrive clean and on time.</p></div>
+        <ol class="timeline" data-build="frame"><li class="moment"><span class="year display" data-build="text" data-paint="x">2014</span> <p data-build="text">MBA in Marketing Analytics (IIMT Gurgaon) &amp; Sales Manager at VOIVO Infotech</p></li><li class="moment"><span class="year display" data-build="text" data-paint="x">2017</span> <p data-build="text">Co-founded Arham Farms dairy venture; built end-to-end supply chain with Amul</p></li><li class="moment"><span class="year display" data-build="text" data-paint="x">2021</span> <p data-build="text">Pivoted into analytics as Business Analyst &amp; Senior Analyst at Sakon</p></li><li class="moment"><span class="year display" data-build="text" data-paint="x">2025</span> <p data-build="text">Senior Analyst at Quauto Technologies; launched automated portfolio &amp; local ventures</p></li><li class="moment"><span class="year display" data-build="text" data-paint="x">2026</span> <p data-build="text">Joined Xoriant (Pune) as Technology Specialist &amp; Lead BI Developer / Solution Architect</p></li></ol>
+      </div></div></section>
+  <section class="section" id="work"><div class="wrap"><h2 class="section-title display" data-build="text">THINGS I’VE SHIPPED</h2>
+      <ul class="work-grid"><li><article class="card" data-build="card">
+        <div class="art" data-build="art"><svg viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+    <rect pathLength="1" style="--i:0" class="l" x="22" y="108" width="22" height="15" rx="2"/><rect pathLength="1" style="--i:1" class="l" x="51" y="108" width="22" height="15" rx="2"/><rect pathLength="1" style="--i:2" class="l" x="22" y="130" width="22" height="15" rx="2"/><rect pathLength="1" style="--i:3" class="l" x="51" y="130" width="22" height="15" rx="2"/><rect pathLength="1" style="--i:4" class="l" x="22" y="152" width="22" height="15" rx="2"/><rect pathLength="1" style="--i:5" class="l" x="51" y="152" width="22" height="15" rx="2"/>
+    <path pathLength="1" style="--i:6" class="l" d="M81 137.500H103M97.500 132L103 137.500L97.500 143"/>
+    
+  <path pathLength="1" style="--i:7" class="l s " d="M112 137V148L180 175L248 148V137"/>
+  <path pathLength="1" style="--i:8" class="l s " d="M112 137L180 110L248 137L180 164Z"/>
+  <path pathLength="1" style="--i:9" class="l " d="M180 164V175"/>
+  <path pathLength="1" style="--i:10" class="l s " d="M112 102V113L180 140L248 113V102"/>
+  <path pathLength="1" style="--i:11" class="l s " d="M112 102L180 75L248 102L180 129Z"/>
+  <path pathLength="1" style="--i:12" class="l " d="M180 129V140"/>
+  <path pathLength="1" style="--i:13" class="l s y" d="M112 67V78L180 105L248 78V67"/>
+  <path pathLength="1" style="--i:14" class="l s y" d="M112 67L180 40L248 67L180 94Z"/>
+  <path pathLength="1" style="--i:15" class="l y" d="M180 94V105"/>
+    <path pathLength="1" style="--i:16" class="l y" d="M257 67H279M273.500 61.500L279 67L273.500 72.500"/>
+    <rect pathLength="1" style="--i:17" class="l" x="288" y="34" width="52" height="66" rx="4"/>
+    <path pathLength="1" style="--i:18" class="l g" d="M296 45H316"/>
+    <rect pathLength="1" style="--i:19" class="l" x="296" y="78" width="7" height="12"/><rect pathLength="1" style="--i:20" class="l" x="307" y="69" width="7" height="21"/>
+    <rect pathLength="1" style="--i:21" class="l" x="318" y="74" width="7" height="16"/><rect pathLength="1" style="--i:22" class="l y" x="329" y="55" width="4" height="35"/></svg></div>
+        <div class="card-body">
+          <span class="badge" data-build="pill" data-paint="x">ARCHITECTURE</span>
+          <h3 class="display" data-build="text">ENTERPRISE FABRIC MIGRATION</h3>
+          <p data-build="text">End-to-end migration of 40–64+ Tableau workbooks (1,000+ reports) to Power BI on Microsoft Fabric using OneLake, Medallion layers, Snowflake ingestion, and Direct Lake semantic models.</p>
+          <div class="card-foot">
+            <ul class="tags" data-build="tags" aria-label="Built with"><li>Fabric</li><li>Power BI</li><li>Snowflake</li><li>Direct Lake</li></ul></div>
+        </div></article></li><li><article class="card" data-build="card">
+        <div class="art" data-build="art"><svg viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+    <path pathLength="1" style="--i:0" class="l" d="M84 40L34 100L84 160"/><path pathLength="1" style="--i:1" class="l" d="M276 40L326 100L276 160"/>
+    <path pathLength="1" style="--i:2" class="l g" d="M122 100H140M140 55V145M140 55H156M140 85H156M140 115H156M140 145H156"/>
+    <rect pathLength="1" style="--i:3" class="l s" x="106" y="92" width="16" height="16" rx="2"/>
+    <rect pathLength="1" style="--i:4" class="l s" x="156" y="49" width="12" height="12" rx="2"/><path pathLength="1" style="--i:5" class="l" d="M179 55H244"/>
+    <rect pathLength="1" style="--i:6" class="l s y" x="156" y="79" width="12" height="12" rx="2"/><path pathLength="1" style="--i:7" class="l y" d="M179 85H222"/>
+    <rect pathLength="1" style="--i:8" class="l s y" x="156" y="109" width="12" height="12" rx="2"/><path pathLength="1" style="--i:9" class="l y" d="M179 115H250"/>
+    <rect pathLength="1" style="--i:10" class="l s" x="156" y="139" width="12" height="12" rx="2"/><path pathLength="1" style="--i:11" class="l" d="M179 145H212"/></svg></div>
+        <div class="card-body">
+          <span class="badge" data-build="pill" data-paint="x">AUTOMATION</span>
+          <h3 class="display" data-build="text">TABLEAU .TWB XML PARSER</h3>
+          <p data-build="text">Python XML parser that extracts data sources, calculated fields, and visual metadata from Tableau .twb workbooks into structured Markdown mappings for rapid Power BI conversion.</p>
+          <div class="card-foot"><a class="link card-link" href="#parser" data-build="text">Try it on this page</a>
+            <ul class="tags" data-build="tags" aria-label="Built with"><li>Python</li><li>XML</li><li>Tableau</li><li>TMDL</li></ul></div>
+        </div></article></li><li><article class="card" data-build="card">
+        <div class="art" data-build="art"><svg viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+    <rect pathLength="1" style="--i:0" class="l" x="34" y="24" width="292" height="152" rx="8"/><path pathLength="1" style="--i:1" class="l" d="M34 46H326"/>
+    <circle pathLength="1" style="--i:2" class="l" cx="46" cy="35" r="2"/><circle pathLength="1" style="--i:3" class="l" cx="55" cy="35" r="2"/><circle pathLength="1" style="--i:4" class="l" cx="64" cy="35" r="2"/>
+    <rect pathLength="1" style="--i:5" class="l" x="50" y="58" width="152" height="18" rx="9"/><circle pathLength="1" style="--i:6" class="l" cx="61" cy="66.500" r="3.200"/><path pathLength="1" style="--i:7" class="l" d="M63.500 69L66.500 72"/><path pathLength="1" style="--i:8" class="l g" d="M75 67H124"/>
+    <rect pathLength="1" style="--i:9" class="l" x="212" y="58" width="44" height="18" rx="9"/><rect pathLength="1" style="--i:10" class="l" x="264" y="58" width="46" height="18" rx="9"/>
+    <rect pathLength="1" style="--i:11" class="l" x="50" y="88" width="59" height="34" rx="3"/><path pathLength="1" style="--i:12" class="l" d="M57 114L69 104L80 109L101 96"/>
+    <rect pathLength="1" style="--i:13" class="l y" x="117" y="88" width="59" height="34" rx="3"/><path pathLength="1" style="--i:14" class="l y" d="M127 115V107M138 115V100M149 115V104M160 115V95"/>
+    <rect pathLength="1" style="--i:15" class="l" x="184" y="88" width="59" height="34" rx="3"/><path pathLength="1" style="--i:16" class="l" d="M191 97H222M191 105H235M191 113H214"/>
+    <rect pathLength="1" style="--i:17" class="l" x="251" y="88" width="59" height="34" rx="3"/><circle pathLength="1" style="--i:18" class="l" cx="280.500" cy="105" r="9.500"/><path pathLength="1" style="--i:19" class="l" d="M280.500 105V95.500M280.500 105L288 111"/>
+    <path pathLength="1" style="--i:20" class="l g" d="M50 164V137Q50 134 53 134H106Q109 134 109 137V164M117 164V137Q117 134 120 134H173Q176 134 176 137V164M184 164V137Q184 134 187 134H240Q243 134 243 137V164M251 164V137Q251 134 254 134H307Q310 134 310 137V164"/></svg></div>
+        <div class="card-body">
+          <span class="badge" data-build="pill" data-paint="x">PRODUCT UI</span>
+          <h3 class="display" data-build="text">POWER BI REPORT CATALOG</h3>
+          <p data-build="text">Centralized enterprise landing page and UI architecture for organizing, searching, and governing migrated Power BI reports across business units.</p>
+          <div class="card-foot">
+            <ul class="tags" data-build="tags" aria-label="Built with"><li>Power BI</li><li>UI/UX</li><li>Governance</li><li>HTML/JS</li></ul></div>
+        </div></article></li><li><article class="card" data-build="card">
+        <div class="art" data-build="art"><svg viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+    <path pathLength="1" style="--i:0" class="l" d="M102 54H116Q130 54 130 68V86Q130 100 140 100M102 146H116Q130 146 130 132V114Q130 100 140 100"/>
+    <path pathLength="1" style="--i:1" class="l y" d="M220 100Q230 100 230 86V68Q230 54 244 54H258M220 100Q230 100 230 114V132Q230 146 244 146H258"/>
+    <path pathLength="1" style="--i:2" class="l" d="M165.300 62.800A40 40 0 0 1 217.200 85.300M217.600 74.800L217.200 85.300L207.200 82.100"/>
+    <path pathLength="1" style="--i:3" class="l" d="M194.700 137.200A40 40 0 0 1 142.800 114.700M142.400 125.200L142.800 114.700L152.800 117.900"/>
+    <path pathLength="1" style="--i:4" class="l y" d="M180 78C182.300 94.500 185.500 97.700 202 100C185.500 102.300 182.300 105.500 180 122C177.700 105.500 174.500 102.300 158 100C174.500 97.700 177.700 94.500 180 78Z"/>
+    <rect pathLength="1" style="--i:5" class="l s" x="36" y="33" width="66" height="42" rx="5"/><path pathLength="1" style="--i:6" class="l" d="M57 47L50 54L57 61M81 47L88 54L81 61M72 45L66 63"/>
+    <rect pathLength="1" style="--i:7" class="l s" x="36" y="125" width="66" height="42" rx="5"/><path pathLength="1" style="--i:8" class="l" d="M48 139L55 146L48 153M62 153H76"/>
+    <rect pathLength="1" style="--i:9" class="l s" x="258" y="33" width="66" height="42" rx="5"/><path pathLength="1" style="--i:10" class="l g" d="M283 48L291 54M299 48L291 54M283 60L291 54M299 60L291 54"/><rect pathLength="1" style="--i:11" class="l s" x="286" y="50" width="10" height="8"/><path pathLength="1" style="--i:12" class="l" d="M272 44H283V49H272ZM299 44H310V49H299ZM272 59H283V64H272ZM299 59H310V64H299Z"/>
+    <rect pathLength="1" style="--i:13" class="l s" x="258" y="125" width="66" height="42" rx="5"/><path pathLength="1" style="--i:14" class="l" d="M270 158V149M281 158V140M292 158V145M303 158V135M313 158V141"/></svg></div>
+        <div class="card-body">
+          <span class="badge" data-build="pill" data-paint="x">AI ENGINEERING</span>
+          <h3 class="display" data-build="text">AGENTIC BI WORKFLOW</h3>
+          <p data-build="text">Automated semantic modeling and .pbip/.pbir report generation pipeline combining VS Code, GitHub Copilot, Power BI Modeling MCP Server, and TMDL files.</p>
+          <div class="card-foot">
+            <ul class="tags" data-build="tags" aria-label="Built with"><li>MCP Server</li><li>TMDL</li><li>Copilot</li><li>Python</li></ul></div>
+        </div></article></li><li><article class="card" data-build="card">
+        <div class="art" data-build="art"><svg viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+    <ellipse pathLength="1" style="--i:0" class="l" cx="180" cy="100" rx="140" ry="80"/><ellipse pathLength="1" style="--i:1" class="l g" cx="180" cy="100" rx="78" ry="48"/>
+    <path pathLength="1" style="--i:2" class="l y" d="M180 70L306.900 66.200"/><path pathLength="1" style="--i:3" class="l y" d="M180 70L251.500 168.800"/><path pathLength="1" style="--i:4" class="l y" d="M180 70L76.100 46.300"/>
+    <path pathLength="1" style="--i:5" class="l" d="M180 70L112 116"/><path pathLength="1" style="--i:6" class="l" d="M180 70L262 104"/><path pathLength="1" style="--i:7" class="l" d="M180 70L148 148"/>
+    <rect pathLength="1" style="--i:8" class="l s" x="169" y="64" width="22" height="72"/><path pathLength="1" style="--i:9" class="l" d="M164 74H196M164 126H196"/>
+    <path pathLength="1" style="--i:10" class="l" d="M175 69V72M180 69V72M185 69V72M175 128V131M180 128V131M185 128V131"/>
+    <circle pathLength="1" style="--i:11" class="d y" cx="306.900" cy="66.200" r="4"/><circle pathLength="1" style="--i:12" class="d y" cx="251.500" cy="168.800" r="4"/><circle pathLength="1" style="--i:13" class="d y" cx="76.100" cy="46.300" r="4"/>
+    <circle pathLength="1" style="--i:14" class="d" cx="112" cy="116" r="2.600"/><circle pathLength="1" style="--i:15" class="d" cx="262" cy="104" r="2.600"/><circle pathLength="1" style="--i:16" class="d" cx="148" cy="148" r="2.600"/></svg></div>
+        <div class="card-body">
+          <span class="badge" data-build="pill" data-paint="x">WEB APP</span>
+          <h3 class="display" data-build="text">PITCH·OS</h3>
+          <p data-build="text">Single-file web app built for weekend turf cricket matches—handles balanced team distribution, coin tosses, live ball-by-ball scoring, and match reports.</p>
+          <div class="card-foot">
+            <ul class="tags" data-build="tags" aria-label="Built with"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Single-File</li></ul></div>
+        </div></article></li><li><article class="card" data-build="card">
+        <div class="art" data-build="art"><svg viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+    <path pathLength="1" style="--i:0" class="l" d="M98 47C128 47 118 100 146 100M98 100H146M98 153C128 153 118 100 146 100"/>
+    <path pathLength="1" style="--i:1" class="l y" d="M206 100C236 100 226 62 256 62"/><path pathLength="1" style="--i:2" class="l" d="M206 100C236 100 226 138 256 138"/>
+    <rect pathLength="1" style="--i:3" class="l s" x="28" y="31" width="70" height="32" rx="5"/><path pathLength="1" style="--i:4" class="l" d="M38 42H70M38 52H58"/>
+    <rect pathLength="1" style="--i:5" class="l s" x="28" y="84" width="70" height="32" rx="5"/><path pathLength="1" style="--i:6" class="l" d="M38 94H48V106H38ZM55 94H65V106H55ZM72 94H82V106H72Z"/>
+    <rect pathLength="1" style="--i:7" class="l s" x="28" y="137" width="70" height="32" rx="5"/><circle pathLength="1" style="--i:8" class="l" cx="44" cy="149" r="3.600"/><path pathLength="1" style="--i:9" class="l" d="M37 161Q37 155.500 44 155.500T51 161M60 149H86M60 157H76"/>
+    <rect pathLength="1" style="--i:10" class="l s" x="146" y="76" width="60" height="48" rx="7"/><path pathLength="1" style="--i:11" class="l y" d="M179 84L166 102H176L173 116L186 98H176Z"/>
+    <rect pathLength="1" style="--i:12" class="l s y" x="256" y="42" width="76" height="40" rx="5"/><path pathLength="1" style="--i:13" class="l y" d="M268 62L274 68L285 55"/><path pathLength="1" style="--i:14" class="l y" d="M296 57H320M296 67H312"/>
+    <rect pathLength="1" style="--i:15" class="l s" x="256" y="118" width="76" height="40" rx="5"/><path pathLength="1" style="--i:16" class="l" d="M268 128H320V148H268ZM268 138H320M285 128V148M302 128V148"/>
+    <circle pathLength="1" style="--i:17" class="l s" cx="98" cy="47" r="3"/><circle pathLength="1" style="--i:18" class="l s" cx="98" cy="100" r="3"/><circle pathLength="1" style="--i:19" class="l s" cx="98" cy="153" r="3"/>
+    <circle pathLength="1" style="--i:20" class="l s" cx="146" cy="100" r="3"/><circle pathLength="1" style="--i:21" class="l s" cx="206" cy="100" r="3"/>
+    <circle pathLength="1" style="--i:22" class="l s y" cx="256" cy="62" r="3"/><circle pathLength="1" style="--i:23" class="l s" cx="256" cy="138" r="3"/></svg></div>
+        <div class="card-body">
+          <span class="badge" data-build="pill" data-paint="x">WORKFLOW</span>
+          <h3 class="display" data-build="text">BIZ OPS AUTOMATION</h3>
+          <p data-build="text">Automated lead tracking, inventory, and client pipelines powering local Hinjewadi ventures (Excellence Properties, Rentoholic &amp; Paintwala) with zero manual entry.</p>
+          <div class="card-foot">
+            <ul class="tags" data-build="tags" aria-label="Built with"><li>n8n</li><li>Apps Script</li><li>Google Workspace</li><li>Power Automate</li></ul></div>
+        </div></article></li></ul></div></section>
+  <section class="section" id="results"><div class="wrap"><h2 class="section-title display" data-build="text">WHAT IT CHANGED</h2>
+      <div class="cases"><details class="case" name="case" data-build="frame" open>
+        <summary>
+          <span class="case-number display" data-build="text" data-paint="x">75%</span>
+          <span class="case-words"><span class="case-name display" role="heading" aria-level="3" data-build="text">LOGISTICS COST OPTIMIZATION</span> <span class="case-line" data-build="text">less time spent on reporting</span></span>
+          <span class="case-toggle" data-build="pill"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3.500V16.500M3.500 10H16.500"/></svg></span>
+        </summary>
+        <div class="case-body" data-build="tags"><div><h4>The problem</h4><p>Scattered data sources were delaying the weekly report by 40%.</p></div><div><h4>What I built</h4><p>One real-time Power BI dashboard that brings more than five data sources together.</p></div><div><h4>The result</h4><p>Reporting takes 75% less time, and the dashboard surfaced $50k in possible savings.</p></div>
+          <ul class="tags" aria-label="Built with"><li>Power BI</li><li>DAX</li></ul></div>
+      </details><details class="case" name="case" data-build="frame">
+        <summary>
+          <span class="case-number display" data-build="text" data-paint="x">80 hrs</span>
+          <span class="case-words"><span class="case-name display" role="heading" aria-level="3" data-build="text">FINTECH USAGE RECONCILIATION</span> <span class="case-line" data-build="text">of manual work saved every month</span></span>
+          <span class="case-toggle" data-build="pill"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3.500V16.500M3.500 10H16.500"/></svg></span>
+        </summary>
+        <div class="case-body"><div><h4>The problem</h4><p>Reconciling by hand took more than 20 hours a week and let errors through.</p></div><div><h4>What I built</h4><p>A Python ETL pipeline that reconciles and validates the data by itself.</p></div><div><h4>The result</h4><p>No manual steps are left, which saves about 80 hours a month.</p></div>
+          <ul class="tags" aria-label="Built with"><li>Python</li><li>SQL</li><li>Power Automate</li></ul></div>
+      </details><details class="case" name="case" data-build="frame">
+        <summary>
+          <span class="case-number display" data-build="text" data-paint="x">10%</span>
+          <span class="case-words"><span class="case-name display" role="heading" aria-level="3" data-build="text">E-COMMERCE REVENUE RESCUE</span> <span class="case-line" data-build="text">of at-risk revenue recovered in a quarter</span></span>
+          <span class="case-toggle" data-build="pill"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3.500V16.500M3.500 10H16.500"/></svg></span>
+        </summary>
+        <div class="case-body"><div><h4>The problem</h4><p>The team had no reliable way to follow customer retention or sales trends.</p></div><div><h4>What I built</h4><p>Live Power BI reports that track cohorts and churn.</p></div><div><h4>The result</h4><p>The strategy built on them recovered 10% of at-risk revenue in the first quarter.</p></div>
+          <ul class="tags" aria-label="Built with"><li>Power BI</li><li>Data Modeling</li></ul></div>
+      </details></div></div></section>
+  <section class="section" id="parser"><div class="wrap"><h2 class="section-title display" data-build="text">TRY MY PARSER</h2>
+      <p class="lead" data-build="text">Open a Tableau workbook and see what it takes to move it. This browser version lists the data sources, sheets and calculated fields, then drafts the DAX. Your file is read on your own device and never uploaded.</p>
+      <div class="lab" id="lab" data-build="card">
+        <div class="lab-head">
+          <p class="lab-file"><b id="lab-name" data-build="text"></b> <span id="lab-about" data-build="text"></span></p>
+          <button class="btn" type="button" id="lab-sample" hidden>Back to the sample</button>
+          <input class="offscreen" type="file" id="lab-input">
+          <label class="btn btn-primary" for="lab-input" data-build="pill" data-paint="x">Open a Tableau file</label>
+        </div>
+        <div id="lab-results"></div>
+        <div class="lab-foot">
+          <p class="lab-advice" id="lab-advice" role="status" data-build="text">The DAX is a draft. Test it against your Tableau numbers before you rely on it.</p>
+          <button class="btn" type="button" id="lab-copy" data-build="pill">Copy for Power BI</button>
+          <button class="btn" type="button" id="lab-save" data-build="pill">Download mapping</button>
+        </div>
+      </div></div></section>
+  <section class="section" id="stack"><div class="wrap"><h2 class="section-title display" data-build="text">WHAT I BUILD WITH</h2><div class="row" data-build="frame">
+        <h3 data-build="text">Data &amp; BI</h3>
+        <ul class="pills"><li class="pill pill-hot" data-build="pill" data-paint="x">MICROSOFT FABRIC</li><li class="pill pill-hot" data-build="pill" data-paint="x">POWER BI / DAX</li><li class="pill" data-build="pill">Tabular Editor</li><li class="pill" data-build="pill">Alteryx</li><li class="pill" data-build="pill">OneLake</li><li class="pill" data-build="pill">Medallion Architecture</li><li class="pill" data-build="pill">Direct Lake</li><li class="pill" data-build="pill">Power Automate</li></ul>
+      </div><div class="row" data-build="frame">
+        <h3 data-build="text">Languages &amp; DB</h3>
+        <ul class="pills"><li class="pill pill-hot" data-build="pill" data-paint="x">SQL</li><li class="pill pill-hot" data-build="pill" data-paint="x">PYTHON</li><li class="pill" data-build="pill">PostgreSQL</li><li class="pill" data-build="pill">T-SQL</li><li class="pill" data-build="pill">Snowflake</li><li class="pill" data-build="pill">Teradata</li><li class="pill" data-build="pill">GCP</li></ul>
+      </div><div class="row" data-build="frame">
+        <h3 data-build="text">Automation &amp; AI</h3>
+        <ul class="pills"><li class="pill pill-hot" data-build="pill" data-paint="x">POWER BI MCP</li><li class="pill" data-build="pill">TMDL / PBIP</li><li class="pill" data-build="pill">n8n</li><li class="pill" data-build="pill">GitHub Copilot</li><li class="pill" data-build="pill">VS Code</li><li class="pill" data-build="pill">Google Apps Script</li><li class="pill" data-build="pill">Salesforce</li><li class="pill" data-build="pill">HubSpot</li></ul>
+      </div></div></section>
+  <section class="section contact" id="contact"><div class="swarm" data-build="swarm"><canvas aria-hidden="true"></canvas>
+        <button class="swarm-toggle" type="button" id="pause" aria-label="Pause the animation"><span class="when-playing"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 4.500V15.500M13 4.500V15.500"/></svg></span><span class="when-paused"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6.500 4.200L15.500 10L6.500 15.800Z"/></svg></span></button></div>
+      <div class="wrap"><h2 class="section-title display" data-build="text">GOT SOMETHING TO BUILD?</h2>
+        <p class="contact-line" data-build="text">Enterprise BI migrations, Fabric architecture, or automated data platforms—let’s talk.</p>
+        <div class="contact-actions">
+          <a class="btn btn-primary btn-large" href="mailto:ankit.raikwar2010@gmail.com" data-build="pill" data-paint="x">Get in touch</a>
+          <button class="btn btn-large" type="button" id="copy-email" data-build="pill">Copy email</button>
+        </div>
+        <ul class="contact-links"><li><a class="link" href="https://www.linkedin.com/in/ankit-raikwar-9310b887/" target="_blank" rel="noopener" data-build="text">LinkedIn</a></li><li><a class="link" href="https://github.com/AnkitAwesomeAnalyst" target="_blank" rel="noopener" data-build="text">GitHub</a></li></ul></div></section>
 </main>
 
 <div id="intro" aria-hidden="true" hidden><b class="display"></b><i></i></div>
 <canvas id="overlay" aria-hidden="true"></canvas>
-
-<noscript>
-  <p>Ankit Raikwar, Solution Architect. This page builds itself with JavaScript, which is switched off here.
-  You can still reach me on <a href="https://www.linkedin.com/in/ankit-raikwar-9310b887/">LinkedIn</a>
-  or <a href="https://github.com/AnkitAwesomeAnalyst">GitHub</a>.</p>
-</noscript>
 
 <script>
 /* ============================================================================
@@ -576,7 +951,7 @@ noscript a { color: var(--accent); }
    below it needs touching.
 
    Buttons and links point somewhere with `to`:
-     "email" | "linkedin" | "github" | "livePortfolio"   a name from `links`
+     "email" | "linkedin" | "github" | "resume"          a name from `links`
      "#work"                                             a section on this page
      "https://..."                                       anywhere else
    In paragraphs, **double asterisks** make a phrase bright.
@@ -587,7 +962,15 @@ const PORTFOLIO_DATA = {
     email:         "ankit.raikwar2010@gmail.com",
     linkedin:      "https://www.linkedin.com/in/ankit-raikwar-9310b887/",
     github:        "https://github.com/AnkitAwesomeAnalyst",
-    livePortfolio: "https://ankitawesomeanalyst.github.io/Myportfolio/"   // this page's own address, so nothing links to it
+    livePortfolio: "https://ankitawesomeanalyst.github.io/Myportfolio/",  // this page's own address, so nothing links to it
+    resume:        ""                   // e.g. "Resume.pdf". Fill it in and a Résumé button appears in the hero
+  },
+
+  person: {                             // for search engines
+    name: "Ankit Raikwar",
+    jobTitle: "Technology Specialist and Lead BI Developer",
+    worksFor: { "@type": "Organization", name: "Xoriant" },
+    address:  { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" }
   },
 
   nav: {
@@ -595,6 +978,7 @@ const PORTFOLIO_DATA = {
     items: [
       { label: "About",   to: "#about" },
       { label: "Work",    to: "#work" },
+      { label: "Parser",  to: "#parser", wide: true },   // wide: hidden on phones, where there is no room
       { label: "Stack",   to: "#stack" },
       { label: "Contact", to: "#contact" }
     ],
@@ -607,7 +991,7 @@ const PORTFOLIO_DATA = {
     name:     "ANKIT.",
     bio:      "Technology Specialist & Lead BI Developer at Xoriant in Pune. I architect enterprise Microsoft Fabric platforms, lead large-scale Tableau-to-Power BI migrations, and automate analytics workflows with Python & agentic AI.",
     primary:   { label: "See my work",    to: "#work" },
-    secondary: { label: "View LinkedIn",  to: "linkedin" },
+    secondary: { label: "Try my parser",  to: "#parser" },
     portrait: {
       src: "",                          // e.g. "portrait.jpg" beside this file. Empty shows the AR monogram.
       alt: "Portrait of Ankit Raikwar"
@@ -646,7 +1030,7 @@ const PORTFOLIO_DATA = {
 
   work: {
     title: "THINGS I'VE SHIPPED",
-    projects: [                         // `art` picks a drawing from ART in part 2
+    projects: [                         // `art` picks a drawing from ART in part 2; `link` is optional
       {
         art: "layers", category: "ARCHITECTURE", title: "ENTERPRISE FABRIC MIGRATION",
         text: "End-to-end migration of 40–64+ Tableau workbooks (1,000+ reports) to Power BI on Microsoft Fabric using OneLake, Medallion layers, Snowflake ingestion, and Direct Lake semantic models.",
@@ -655,7 +1039,8 @@ const PORTFOLIO_DATA = {
       {
         art: "parser", category: "AUTOMATION", title: "TABLEAU .TWB XML PARSER",
         text: "Python XML parser that extracts data sources, calculated fields, and visual metadata from Tableau .twb workbooks into structured Markdown mappings for rapid Power BI conversion.",
-        tags: ["Python", "XML", "Tableau", "TMDL"]
+        tags: ["Python", "XML", "Tableau", "TMDL"],
+        link: { label: "Try it on this page", to: "#parser" }
       },
       {
         art: "catalog", category: "PRODUCT UI", title: "POWER BI REPORT CATALOG",
@@ -678,6 +1063,43 @@ const PORTFOLIO_DATA = {
         tags: ["n8n", "Apps Script", "Google Workspace", "Power Automate"]
       }
     ]
+  },
+
+  results: {
+    title: "WHAT IT CHANGED",
+    cases: [                            // add a project here once you have a number you can share
+      {
+        number: "75%", name: "LOGISTICS COST OPTIMIZATION", line: "less time spent on reporting",
+        problem: "Scattered data sources were delaying the weekly report by 40%.",
+        built:   "One real-time Power BI dashboard that brings more than five data sources together.",
+        result:  "Reporting takes 75% less time, and the dashboard surfaced $50k in possible savings.",
+        tags: ["Power BI", "DAX"]
+      },
+      {
+        number: "80 hrs", name: "FINTECH USAGE RECONCILIATION", line: "of manual work saved every month",
+        problem: "Reconciling by hand took more than 20 hours a week and let errors through.",
+        built:   "A Python ETL pipeline that reconciles and validates the data by itself.",
+        result:  "No manual steps are left, which saves about 80 hours a month.",
+        tags: ["Python", "SQL", "Power Automate"]
+      },
+      {
+        number: "10%", name: "E-COMMERCE REVENUE RESCUE", line: "of at-risk revenue recovered in a quarter",
+        problem: "The team had no reliable way to follow customer retention or sales trends.",
+        built:   "Live Power BI reports that track cohorts and churn.",
+        result:  "The strategy built on them recovered 10% of at-risk revenue in the first quarter.",
+        tags: ["Power BI", "Data Modeling"]
+      }
+    ]
+  },
+
+  parser: {
+    title: "TRY MY PARSER",
+    line:  "Open a Tableau workbook and see what it takes to move it. This browser version lists the data sources, sheets and calculated fields, then drafts the DAX. Your file is read on your own device and never uploaded.",
+    open:   "Open a Tableau file",
+    sample: "Back to the sample",
+    copy:   "Copy for Power BI",
+    save:   "Download mapping",
+    advice: "The DAX is a draft. Test it against your Tableau numbers before you rely on it."
   },
 
   stack: {
@@ -705,6 +1127,7 @@ const PORTFOLIO_DATA = {
     title: "GOT SOMETHING TO BUILD?",
     line:  "Enterprise BI migrations, Fabric architecture, or automated data platforms—let's talk.",
     cta:   { label: "Get in touch", to: "email" },
+    copy:  "Copy email",
     links: [
       { label: "LinkedIn", to: "linkedin" },
       { label: "GitHub",   to: "github" }
@@ -741,68 +1164,26 @@ const PORTFOLIO_DATA = {
 
 <script>
 /* ============================================================================
-   2. ENGINE
-   A. Render   turns PORTFOLIO_DATA into the page
-   B. Crew     18 cursors on one fixed canvas: draw the box, fill it, paint it
-   C. Swarm    760 small cursors on the contact canvas
-   D. Loop     one requestAnimationFrame for both. It stops when nothing moves.
-   ========================================================================= */
-(() => {
-"use strict";
+   2. TEMPLATES
+   Content in, HTML out. There is no DOM code here, so the deploy step can run
+   it too and put the text straight into the page for search engines.
 
-const DATA = PORTFOLIO_DATA;
-const ACCENT = "#FFE500", WIRE = "#1e90ff", PAPER = "#f5f5f5", INK = "#050505";
-const TAU = Math.PI * 2;
-
-/* Speed of the build. Times are in seconds. */
-const TEMPO = {
-  intro: 1.5,                                                  // orbit before the burst
-  gap: .045,                                                   // pause between handing out jobs
-  fly:  distance => clamp(.2 + distance / 2400, .22, .6),      // travel to the next job
-  draw: diagonal => clamp(.2 + diagonal / 2400, .22, .5),      // drag out the box
-  type: letters  => clamp(.3 + letters / 240, .32, 1.2),       // type the text
-  paint: width   => clamp(.16 + width / 900, .24, .62),        // wipe on the yellow
-  ring: .95                                                    // paint the portrait ring
-};
-
-const clamp  = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const rand   = (lo, hi) => lo + Math.random() * (hi - lo);
-const ease   = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
-const smooth = t => t * t * (3 - 2 * t);
-const $ = (selector, root = document) => root.querySelector(selector);
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-
-/* ============================================================================
-   A. RENDER
    data-build marks something a cursor constructs, data-paint something a yellow
    cursor paints afterwards. The crew finds its work by those two attributes.
    ========================================================================= */
-const smart = s => s
-  .replace(/(^|[\s([])"/g, "$1\u201c").replace(/"/g, "\u201d").replace(/'/g, "\u2019");
+const renderPage = (() => {
+"use strict";
 
-function el(tag, attrs, ...kids) {
-  const node = document.createElement(tag);
-  for (const key in attrs) if (attrs[key] != null) node.setAttribute(key, attrs[key]);
-  node.append(...kids.flat().map(kid => typeof kid === "string" ? smart(kid) : kid));
-  return node;
-}
-function svg(markup, box, name = "") {
-  const holder = document.createElement("template");
-  holder.innerHTML = `<svg class="${name}" viewBox="${box}" aria-hidden="true" focusable="false">${markup}</svg>`;
-  return holder.content.firstElementChild;
-}
-const rich = text => text.split(/\*\*(.+?)\*\*/g).map((part, i) => i % 2 ? el("strong", null, part) : part);
-
-function target(to) {
-  const { links } = DATA;
-  if (to === "email") return { href: links.email ? "mailto:" + links.email : links.linkedin };
-  const href = links[to] || to;
-  return /^https?:/.test(href) ? { href, target: "_blank", rel: "noopener" } : { href };
-}
-const anchor = (item, name, extra) => el("a", { class: name, ...target(item.to), ...extra }, item.label);
+const smart = s => String(s).replace(/(^|[\s([])"/g, "$1\u201c").replace(/"/g, "\u201d").replace(/'/g, "\u2019");
+const safe  = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const text  = s => safe(smart(s));
+const rich  = s => text(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const each  = (list, make) => (list || []).map(make).join("");
 
 const ICONS = {
+  plus:   `<path d="M10 3.500V16.500M3.500 10H16.500"/>`,
+  pause:  `<path d="M7 4.500V15.500M13 4.500V15.500"/>`,
+  play:   `<path d="M6.500 4.200L15.500 10L6.500 15.800Z"/>`,
   replay: `<path d="M13 3.2v3.6H9.4M12.7 6.6A5.2 5.2 0 1 0 13.1 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`,
   role:   `<path d="M3 7h14v9.5H3zM7.2 7V4.8c0-.7.6-1.3 1.3-1.3h3c.7 0 1.3.6 1.3 1.3V7M3 11.2h14"/>`,
   layers: `<path d="M10 3l7.2 3.7L10 10.4 2.8 6.7zM2.8 10.2L10 13.9l7.2-3.7M2.8 13.6L10 17.3l7.2-3.7"/>`,
@@ -891,96 +1272,921 @@ const ART = {
     <circle class="l s y" cx="256" cy="62" r="3"/><circle class="l s" cx="256" cy="138" r="3"/>`
 };
 
+const icon = (name, box = 20) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true" focusable="false">${ICONS[name] || ICONS.spark}</svg>`;
 function drawing(name) {
-  const art = svg(ART[name] || ART.layers, "0 0 360 200");
-  art.querySelectorAll(".l, .d").forEach((shape, i) => {
-    shape.setAttribute("pathLength", "1");
-    shape.style.setProperty("--i", i);
+  let i = 0;
+  const shapes = (ART[name] || ART.layers).replace(/class="([ld][ "])/g, (all, kind) => `pathLength="1" style="--i:${i++}" class="${kind}`);
+  return `<svg viewBox="0 0 360 200" aria-hidden="true" focusable="false">${shapes}</svg>`;
+}
+
+function render(data) {
+  const { links, nav, hero, about, work, results, parser, stack, contact } = data;
+  const to = target => {
+    if (target === "email") return `href="${safe(links.email ? "mailto:" + links.email : links.linkedin)}"`;
+    const href = links[target] || target;
+    return `href="${safe(href)}"` + (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : "");
+  };
+  const link = (item, name, extra = "") => `<a class="${name}" ${to(item.to)} ${extra}>${text(item.label)}</a>`;
+  const title = words => `<h2 class="section-title display" data-build="text">${text(words)}</h2>`;
+  const paragraph = words => `<p data-build="text">${rich(words)}</p>`;
+  const PAINTED = 'data-build="pill" data-paint="x"';
+
+  return {
+    nav: `<nav class="wrap" aria-label="Main">
+      <a class="wordmark display" href="#top" data-build="text">${text(nav.wordmark)}</a>
+      ${each(nav.items, item => link(item, item.wide ? "link link-wide" : "link", 'data-build="text"'))}
+      <button class="btn btn-primary btn-small" type="button" id="replay" aria-label="${text(nav.replay)}" ${PAINTED}>${icon("replay", 16)}<span class="replay-label">${text(nav.replay)}</span></button>
+    </nav>`,
+
+    top: `<div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="kicker" data-build="text">${text(hero.kicker)}</p>
+          <h1 class="hero-title display">${each(hero.outlined, word => `<span class="hollow" data-build="text" data-paint="x">${text(word)}</span> `)}<span class="solid" data-build="text">${text(hero.name)}</span></h1>
+          <p class="bio" data-build="text">${text(hero.bio)}</p>
+          <div class="hero-actions">
+            ${link(hero.primary, "btn btn-primary", PAINTED)}
+            ${link(hero.secondary, "btn", 'data-build="pill"')}
+            ${links.resume ? link({ label: "Résumé", to: "resume" }, "btn", 'data-build="pill"') : ""}
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="portrait" data-build="portrait">
+            <img src="${safe(hero.portrait.src || "data:image/svg+xml," + encodeURIComponent(MONOGRAM))}" alt="${text(hero.portrait.alt)}" width="480" height="480">
+            <svg class="ring" data-paint="ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="49"/><circle class="paint" cx="50" cy="50" r="49" pathLength="1" transform="rotate(-90 50 50)"/></svg>
+          </div>
+          <div class="now-side">
+            <h2 class="now-title" data-build="text">${text(hero.nowTitle)}</h2>
+            <ul class="now-list">${each(hero.now, item => `<li class="now" data-build="card">${icon(item.icon)}<span data-type>${text(item.text)}</span></li>`)}</ul>
+          </div>
+        </div>
+      </div>
+      <ul class="stats" data-build="frame">${each(hero.stats, stat => `<li class="stat"><span class="stat-value display" data-build="text">${text(stat.value)}</span> <span class="stat-label" data-build="text">${text(stat.label)}</span></li>`)}</ul>
+    </div>`,
+
+    about: `<div class="wrap">${title(about.title)}
+      <div class="about-grid">
+        <div class="story">${each(about.story, paragraph)}
+          <blockquote class="quote" data-build="text" data-paint="y">${text(about.quote)}</blockquote>
+          ${each(about.storyAfterQuote, paragraph)}</div>
+        <ol class="timeline" data-build="frame">${each(about.timeline, item => `<li class="moment"><span class="year display" data-build="text" data-paint="x">${text(item.year)}</span> <p data-build="text">${text(item.text)}</p></li>`)}</ol>
+      </div></div>`,
+
+    work: `<div class="wrap">${title(work.title)}
+      <ul class="work-grid">${each(work.projects, project => `<li><article class="card" data-build="card">
+        <div class="art" data-build="art">${drawing(project.art)}</div>
+        <div class="card-body">
+          <span class="badge" ${PAINTED}>${text(project.category)}</span>
+          <h3 class="display" data-build="text">${text(project.title)}</h3>
+          <p data-build="text">${text(project.text)}</p>
+          <div class="card-foot">${project.link ? link(project.link, "link card-link", 'data-build="text"') : ""}
+            <ul class="tags" data-build="tags" aria-label="Built with">${each(project.tags, tag => `<li>${text(tag)}</li>`)}</ul></div>
+        </div></article></li>`)}</ul></div>`,
+
+    results: `<div class="wrap">${title(results.title)}
+      <div class="cases">${each(results.cases, (item, i) => `<details class="case" name="case" data-build="frame"${i ? "" : " open"}>
+        <summary>
+          <span class="case-number display" data-build="text" data-paint="x">${text(item.number)}</span>
+          <span class="case-words"><span class="case-name display" role="heading" aria-level="3" data-build="text">${text(item.name)}</span> <span class="case-line" data-build="text">${text(item.line)}</span></span>
+          <span class="case-toggle" data-build="pill">${icon("plus")}</span>
+        </summary>
+        <div class="case-body"${i ? "" : ' data-build="tags"'}>${each([["The problem", item.problem], ["What I built", item.built], ["The result", item.result]], ([head, words]) => `<div><h4>${head}</h4><p>${text(words)}</p></div>`)}
+          <ul class="tags" aria-label="Built with">${each(item.tags, tag => `<li>${text(tag)}</li>`)}</ul></div>
+      </details>`)}</div></div>`,
+
+    parser: `<div class="wrap">${title(parser.title)}
+      <p class="lead" data-build="text">${text(parser.line)}</p>
+      <div class="lab" id="lab" data-build="card">
+        <div class="lab-head">
+          <p class="lab-file"><b id="lab-name" data-build="text"></b> <span id="lab-about" data-build="text"></span></p>
+          <button class="btn" type="button" id="lab-sample" hidden>${text(parser.sample)}</button>
+          <input class="offscreen" type="file" id="lab-input">
+          <label class="btn btn-primary" for="lab-input" ${PAINTED}>${text(parser.open)}</label>
+        </div>
+        <div id="lab-results"></div>
+        <div class="lab-foot">
+          <p class="lab-advice" id="lab-advice" role="status" data-build="text">${text(parser.advice)}</p>
+          <button class="btn" type="button" id="lab-copy" data-build="pill">${text(parser.copy)}</button>
+          <button class="btn" type="button" id="lab-save" data-build="pill">${text(parser.save)}</button>
+        </div>
+      </div></div>`,
+
+    stack: `<div class="wrap">${title(stack.title)}${each(stack.rows, row => `<div class="row" data-build="frame">
+        <h3 data-build="text">${text(row.label)}</h3>
+        <ul class="pills">${each(row.flagship, name => `<li class="pill pill-hot" ${PAINTED}>${text(name)}</li>`)}${each(row.tools, name => `<li class="pill" data-build="pill">${text(name)}</li>`)}</ul>
+      </div>`)}</div>`,
+
+    contact: `<div class="swarm" data-build="swarm"><canvas aria-hidden="true"></canvas>
+        <button class="swarm-toggle" type="button" id="pause" aria-label="Pause the animation"><span class="when-playing">${icon("pause")}</span><span class="when-paused">${icon("play")}</span></button></div>
+      <div class="wrap">${title(contact.title)}
+        <p class="contact-line" data-build="text">${text(contact.line)}</p>
+        <div class="contact-actions">
+          ${link(contact.cta, "btn btn-primary btn-large", PAINTED)}
+          ${links.email ? `<button class="btn btn-large" type="button" id="copy-email" data-build="pill">${text(contact.copy)}</button>` : ""}
+        </div>
+        <ul class="contact-links">${each(contact.links, item => `<li>${link(item, "link", 'data-build="text"')}</li>`)}</ul></div>`
+  };
+}
+
+/* What search engines read about the person behind the page */
+function person(data) {
+  const { links, hero, stack } = data;
+  return JSON.stringify({
+    "@context": "https://schema.org", "@type": "Person", ...data.person, url: links.livePortfolio, email: links.email && "mailto:" + links.email,
+    description: hero.bio, sameAs: [links.linkedin, links.github].filter(Boolean), knowsAbout: stack.rows.flatMap(row => [...row.flagship, ...row.tools])
   });
-  return art;
 }
 
-function render() {
-  const { nav, hero, about, work, stack, contact } = DATA;
-  const wrap = (...kids) => el("div", { class: "wrap" }, ...kids);
-  const title = text => el("h2", { class: "section-title display", "data-build": "text" }, text);
+return Object.assign(render, { text, safe, person, monogram: "data:image/svg+xml," + encodeURIComponent(MONOGRAM) });
+})();
+</script>
 
-  $("#nav").append(el("nav", { class: "wrap", "aria-label": "Main" },
-    el("a", { class: "wordmark display", href: "#top", "data-build": "text" }, nav.wordmark),
-    nav.items.map(item => anchor(item, "link", { "data-build": "text" })),
-    el("button", { class: "btn btn-primary btn-small", type: "button", id: "replay", "aria-label": nav.replay, "data-build": "pill", "data-paint": "x" },
-      svg(ICONS.replay, "0 0 16 16"), el("span", { class: "replay-label" }, nav.replay))));
+<script>
+/* ============================================================================
+   3. TABLEAU READER
+   Reads a .twb, .twbx, .tds or .tdsx in the browser and drafts the Power BI
+   version. Nothing is sent anywhere.
+   A. Grammar   Tableau formula -> syntax tree
+   B. Convert   syntax tree -> DAX, plus a note wherever the two tools differ
+   C. Workbook  the XML -> data sources, fields, sheets, dashboards
+   D. Export    TMDL for Power BI Desktop, Markdown for the project folder
+   ========================================================================= */
+const TableauReader = (() => {
+"use strict";
 
-  const photo = el("img", { alt: hero.portrait.alt, width: 480, height: 480 });
-  const monogram = "data:image/svg+xml," + encodeURIComponent(MONOGRAM);
-  photo.onerror = () => { photo.onerror = null; photo.src = monogram; };
-  photo.src = hero.portrait.src || monogram;
-  const ring = svg(`<circle cx="50" cy="50" r="49"/><circle class="paint" cx="50" cy="50" r="49" pathLength="1" transform="rotate(-90 50 50)"/>`, "0 0 100 100", "ring");
-  ring.dataset.paint = "ring";
+/* ============================================================================
+   A. GRAMMAR
+   ========================================================================= */
+const LEX = /(\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"]|"")*"|'(?:[^']|'')*')|(#[^#\n]+#)|(\[(?:[^\]]|\]\])*\])|(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_]\w*)|(==|<>|!=|<=|>=|[-+*\/%^=<>(),{}:.])/y;
+const LEVEL = { OR: 1, AND: 2, IN: 4, "=": 4, "==": 4, "<>": 4, "!=": 4, "<": 4, ">": 4, "<=": 4, ">=": 4, "+": 5, "-": 5, "*": 6, "/": 6, "%": 6, "^": 7 };
 
-  $("#top").append(wrap(
-    el("div", { class: "hero-grid" },
-      el("div", { class: "hero-copy" },
-        el("p", { class: "kicker", "data-build": "text" }, hero.kicker),
-        el("h1", { class: "hero-title display" },
-          hero.outlined.flatMap(word => [el("span", { class: "hollow", "data-build": "text", "data-paint": "x" }, word), " "]),
-          el("span", { class: "solid", "data-build": "text" }, hero.name)),
-        el("p", { class: "bio", "data-build": "text" }, hero.bio),
-        el("div", { class: "hero-actions" },
-          anchor(hero.primary, "btn btn-primary", { "data-build": "pill", "data-paint": "x" }),
-          anchor(hero.secondary, "btn", { "data-build": "pill" }))),
-      el("div", { class: "hero-side" },
-        el("div", { class: "portrait", "data-build": "portrait" }, photo, ring),
-        el("div", { class: "now-side" },
-          el("h2", { class: "now-title", "data-build": "text" }, hero.nowTitle),
-          el("ul", { class: "now-list" }, hero.now.map(item =>
-            el("li", { class: "now", "data-build": "card" }, svg(ICONS[item.icon] || ICONS.spark, "0 0 20 20"), el("span", { "data-type": "" }, item.text))))))),
-    el("ul", { class: "stats", "data-build": "frame" }, hero.stats.map(stat =>
-      el("li", { class: "stat" },
-        el("span", { class: "stat-value display", "data-build": "text" }, stat.value), " ",
-        el("span", { class: "stat-label", "data-build": "text" }, stat.label))))));
-
-  const paragraph = text => el("p", { "data-build": "text" }, rich(text));
-  $("#about").append(wrap(title(about.title),
-    el("div", { class: "about-grid" },
-      el("div", { class: "story" },
-        about.story.map(paragraph),
-        el("blockquote", { class: "quote", "data-build": "text", "data-paint": "y" }, about.quote),
-        about.storyAfterQuote.map(paragraph)),
-      el("ol", { class: "timeline", "data-build": "frame" }, about.timeline.map(item =>
-        el("li", { class: "moment" },
-          el("span", { class: "year display", "data-build": "text", "data-paint": "x" }, item.year), " ",
-          el("p", { "data-build": "text" }, item.text)))))));
-
-  $("#work").append(wrap(title(work.title),
-    el("ul", { class: "work-grid" }, work.projects.map(project => {
-      const card = el("article", { class: "card", "data-build": "card" },
-        el("div", { class: "art", "data-build": "art" }, drawing(project.art)),
-        el("div", { class: "card-body" },
-          el("span", { class: "badge", "data-build": "pill", "data-paint": "x" }, project.category),
-          el("h3", { class: "display", "data-build": "text" }, project.title),
-          el("p", { "data-build": "text" }, project.text),
-          el("ul", { class: "tags", "data-build": "tags", "aria-label": "Built with" }, project.tags.map(tag => el("li", null, tag)))));
-      card.addEventListener("pointerenter", () => { card.dataset.size = `${card.offsetWidth} × ${card.offsetHeight}`; });
-      return el("li", null, card);
-    }))));
-
-  $("#stack").append(wrap(title(stack.title),
-    stack.rows.map(row => el("div", { class: "row", "data-build": "frame" },
-      el("h3", { "data-build": "text" }, row.label),
-      el("ul", { class: "pills" },
-        row.flagship.map(name => el("li", { class: "pill pill-hot", "data-build": "pill", "data-paint": "x" }, name)),
-        row.tools.map(name => el("li", { class: "pill", "data-build": "pill" }, name)))))));
-
-  $("#contact").append(
-    el("div", { class: "swarm", "data-build": "swarm", "aria-hidden": "true" }, el("canvas")),
-    wrap(title(contact.title),
-      el("p", { class: "contact-line", "data-build": "text" }, contact.line),
-      anchor(contact.cta, "btn btn-primary", { "data-build": "pill", "data-paint": "x" }),
-      el("ul", { class: "contact-links" }, contact.links.map(item => el("li", null, anchor(item, "link", { "data-build": "text" }))))));
-
-  $("#intro b").textContent = nav.wordmark;
+function tokens(source) {
+  const list = [];
+  LEX.lastIndex = 0;
+  for (let at = 0; at < source.length; at = LEX.lastIndex) {
+    const m = LEX.exec(source);
+    if (!m) throw new Error(`Unexpected "${source[at]}"`);
+    if (m[1]) continue;
+    const kind = m[2] ? "text" : m[3] ? "date" : m[4] ? "field" : m[5] ? "number" : m[6] ? "word" : "sign";
+    list.push({ kind, value: m[0], key: kind === "word" ? m[0].toUpperCase() : kind === "sign" ? m[0] : "" });
+  }
+  return list;
 }
+
+function parse(source) {
+  const list = tokens(source);
+  let at = 0;
+  const is = key => at < list.length && list[at].key === key;
+  const maybe = key => is(key) && !!list[at++];
+  const take = key => { if (!maybe(key)) throw new Error(`Expected ${key}`); };
+  const plain = quoted => quoted.slice(1, -1).replaceAll(quoted[0] + quoted[0], quoted[0]);
+  const inner = field => field.slice(1, -1).replaceAll("]]", "]");
+  const series = end => { const items = []; while (!is(end)) { items.push(expression()); if (!maybe(",")) break; } take(end); return items; };
+
+  function expression(min = 0) {
+    let left = prefix();
+    while (at < list.length) {
+      const op = list[at].key, level = LEVEL[op];
+      if (!level || level < min) break;
+      at++;
+      if (op === "IN") { take("("); left = { is: "in", a: left, list: series(")") }; continue; }
+      left = { is: "op", op: op === "==" ? "=" : op === "!=" ? "<>" : op, a: left, b: expression(level + 1) };
+    }
+    return left;
+  }
+  function prefix() {
+    const t = list[at++];
+    if (!t) throw new Error("The formula stops halfway");
+    if (t.kind === "number") return { is: "number", value: t.value };
+    if (t.kind === "text") return { is: "text", value: plain(t.value) };
+    if (t.kind === "date") return { is: "date", value: t.value.slice(1, -1).trim() };
+    if (t.kind === "field") {
+      let origin = "", name = inner(t.value);
+      while (is(".") && list[at + 1] && list[at + 1].kind === "field") { origin = name; name = inner(list[at + 1].value); at += 2; }
+      return { is: "field", origin, name };
+    }
+    switch (t.key) {
+      case "(": { const e = expression(); take(")"); return e; }
+      case "+": return prefix();
+      case "-": { const a = expression(7); return a.is === "number" ? { is: "number", value: "-" + a.value } : { is: "minus", a }; }
+      case "NOT": return { is: "not", a: expression(4) };
+      case "TRUE": case "FALSE": return { is: "bool", value: t.key === "TRUE" };
+      case "NULL": return { is: "null" };
+      case "{": {
+        let scope = "FIXED", dims = [];
+        if (is("FIXED") || is("INCLUDE") || is("EXCLUDE")) { scope = list[at++].key; dims = series(":"); }
+        const e = expression();
+        take("}");
+        return { is: "level", scope, dims, e };
+      }
+      case "IF": case "CASE": {
+        const subject = t.key === "CASE" ? expression() : null, when = subject ? "WHEN" : "ELSEIF", cases = [];
+        if (subject) take("WHEN");
+        do { const test = expression(); take("THEN"); cases.push([test, expression()]); } while (maybe(when));
+        const other = maybe("ELSE") ? expression() : null;
+        take("END");
+        return { is: subject ? "case" : "if", subject, cases, other };
+      }
+    }
+    if (t.kind === "word" && maybe("(")) return { is: "call", name: t.key, args: series(")") };
+    throw new Error(`Could not place "${t.value}"`);
+  }
+  const tree = expression();
+  if (at < list.length) throw new Error(`Could not place "${list[at].value}"`);
+  return tree;
+}
+
+const kidsOf = n => [n.a, n.b, n.e, n.subject, n.other, ...(n.args || []), ...(n.list || []), ...(n.dims || []), ...(n.cases || []).flat()].filter(Boolean);
+
+
+/* ============================================================================
+   B. CONVERT
+   ========================================================================= */
+const TOTALS = {                      // Tableau: [DAX on a column, DAX over an expression, name Power BI gives it on a visual]
+  SUM: ["SUM", "SUMX", "Sum of "], AVG: ["AVERAGE", "AVERAGEX", "Average of "], MIN: ["MIN", "MINX", "Min of "], MAX: ["MAX", "MAXX", "Max of "],
+  COUNT: ["COUNT", "COUNTX", "Count of "], COUNTD: ["DISTINCTCOUNTNOBLANK", "", "Count of "], MEDIAN: ["MEDIAN", "MEDIANX", "Median of "],
+  STDEV: ["STDEV.S", "STDEVX.S", "Standard deviation of "], STDEVP: ["STDEV.P", "STDEVX.P", "Standard deviation of "],
+  VAR: ["VAR.S", "VARX.S", "Variance of "], VARP: ["VAR.P", "VARX.P", "Variance of "], ATTR: ["SELECTEDVALUE", "MAXX", "First "], PERCENTILE: ["PERCENTILE.INC", "PERCENTILEX.INC", ""]
+};
+const isTotal = n => n.is === "call" && n.name in TOTALS && !((n.name === "MIN" || n.name === "MAX") && n.args.length === 2);
+const WHOLE = n => n.name === "TOTAL" || (n.name === "WINDOW_SUM" && n.args.length === 1);
+const isTableCalc = n => n.is === "call" && /^(RUNNING_|WINDOW_|RANK|SCRIPT_|MODEL_)|^(LOOKUP|INDEX|TOTAL|FIRST|LAST|SIZE|PREVIOUS_VALUE)$/.test(n.name);
+
+const SAME = new Set("ABS SQRT EXP LN SIGN PI SIN COS TAN ACOS ASIN ATAN COT DEGREES RADIANS POWER UPPER LOWER LEN LEFT RIGHT YEAR MONTH DAY QUARTER TODAY NOW".split(" "));
+const BY_HAND = [
+  [/^REGEXP_/, "DAX has no regular expressions. Do this step in Power Query or in the source."],
+  [/^SCRIPT_|^MODEL_/, "Runs R or Python inside Tableau. Move it to a Fabric notebook."],
+  [/^(MAKEPOINT|MAKELINE|DISTANCE|BUFFER|AREA|INTERSECTS|HEXBIN[XY])$/, "DAX has no spatial functions. Prepare this column in the source."],
+  [/^(ISMEMBEROF|ISUSERNAME|ISFULLNAME|USERDOMAIN|FULLNAME|USERATTRIBUTE)/, "User checks belong in row-level security roles in Power BI."],
+  [/^DATEPARSE$/, "Set the date format on the column in Power Query."],
+  [/^PROPER$/, "Use Text.Proper in Power Query. DAX has no equivalent."],
+  [/^PREVIOUS_VALUE$/, "Refers to its own previous row, which DAX cannot do. It needs a rethink."],
+  [/^RAWSQL/, "Passes SQL to the database. Move it into a view or a native query."]
+];
+
+/* Small pieces of DAX that know how to lay themselves out */
+const fn = (name, ...args) => ({ name, args: args.filter(a => a != null) });
+const RANK = { "||": 1, "&&": 2, "=": 3, "<>": 3, "<": 3, ">": 3, "<=": 3, ">=": 3, "&": 4, "+": 5, "-": 5, "*": 6, "/": 6, "^": 7 };
+const join = (sign, a, b) => ({ sign, parts: [hold(a, RANK[sign]), hold(b, RANK[sign] + (sign === "-" || sign === "/" || sign === "^" ? 1 : 0))] });
+const hold = (piece, rank) => piece.sign && RANK[piece.sign] < rank ? { held: piece } : piece;
+const flat = p => typeof p === "string" ? p : p.held ? `(${flat(p.held)})` : p.sign ? p.parts.map(flat).join(` ${p.sign} `) : `${p.name}(${p.args.map(flat).join(", ")})`;
+function layout(p, room = 64, pad = "", step = room < 50 ? "  " : "    ") {
+  const line = flat(p), deeper = pad + step, less = step.length;
+  if (line.length <= room || typeof p === "string") return line;
+  if (p.held) return `(${layout(p.held, room - 2, pad, step)})`;
+  if (p.sign) return p.parts.map((part, i) => (i ? `\n${deeper}${p.sign} ` : "") + layout(part, room - less - 2, deeper, step)).join("");
+  if (p.args.length === 1 && typeof p.args[0] === "string") return line;
+  const items = [], args = p.args, inside = a => layout(a, room - less, deeper, step);
+  if (p.name === "SWITCH") {                                   // keep each test beside its answer
+    items.push(inside(args[0]));
+    for (let i = 1; i < args.length; i += 2) items.push(i + 1 < args.length ? `${inside(args[i])}, ${inside(args[i + 1])}` : inside(args[i]));
+  } else items.push(...args.map(inside));
+  return `${p.name}(\n${items.map(item => deeper + item).join(",\n")}\n${pad})`;
+}
+
+const series = items => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+const table = name => `'${name.replaceAll("'", "''")}'`;
+const column = name => `[${name.replaceAll("]", "]]")}]`;
+const string = value => `"${value.replaceAll('"', '""')}"`;
+const flag = (work, level, text) => { if (!work.notes.some(note => note.text === text)) work.notes.push({ level, text }); };
+const giveUp = (work, text) => { flag(work, "hand", text); return "BLANK()"; };
+
+function find(work, node) {
+  const { book, calc } = work;
+  if (node.origin === "Parameters") return { parameter: true, ...(book.parameters.get(node.name) || { name: node.name }) };
+  const source = node.origin ? book.byId.get(node.origin) : calc.source;
+  const field = source && (source.fields.get(node.name) || [...source.fields.values()].find(f => f.name === node.name));
+  if (field) {
+    if (source !== calc.source) flag(work, "check", `Blends in "${source.name}". Give the two tables a relationship first.`);
+    return field;
+  }
+  if (book.parameters.has(node.name)) return { parameter: true, ...book.parameters.get(node.name) };
+  return { name: node.name, table: calc.source.main, type: "" };
+}
+
+/* What a calculated field becomes: column, measure, visual (a visual calculation),
+   whatif or constant (they use a parameter, so they have to be measures too),
+   or literal (no fields at all). */
+function natureOf(book, calc) {
+  if (calc.nature) return calc.nature;
+  calc.nature = "column";                                      // stops circular references
+  if (!calc.tree) return calc.nature = calc.special || "unread";
+  let total = false, visual = false, parameter = false, columns = false;
+  (function walk(n, sheltered) {
+    if (isTableCalc(n)) { if (WHOLE(n)) total = true; else visual = true; }
+    if (isTotal(n) && !sheltered) total = true;
+    if (n.is === "level" && n.scope !== "FIXED") total = true;
+    if (n.is === "field") {
+      const f = find({ book, calc, notes: [] }, n);
+      if (f.parameter) parameter = true;
+      else if (f.calc && f.calc !== calc) {
+        const kind = natureOf(book, f.calc);
+        if (kind === "visual") visual = true;
+        else if (kind === "measure" && !sheltered) total = true;
+        else if (kind === "whatif" || kind === "constant") { parameter = true; columns = columns || kind === "whatif"; }
+        else if (kind !== "literal" || f.calc.ones) columns = true;
+      } else columns = true;
+    }
+    kidsOf(n).forEach(kid => walk(kid, sheltered || n.is === "level"));
+  })(calc.tree, false);
+  return calc.nature = visual ? "visual" : total ? "measure" : parameter ? (columns ? "whatif" : "constant") : columns ? "column" : "literal";
+}
+
+const TEXTS = /^(LEFT|RIGHT|MID|UPPER|LOWER|L?TRIM|RTRIM|REPLACE|STR|SPLIT|DATENAME|CHAR|SPACE|REGEXP_EXTRACT|REGEXP_REPLACE|USERNAME|FULLNAME|PROPER)$/;
+const DATES = /^(TODAY|NOW|DATE|DATETIME|DATETRUNC|DATEADD|MAKEDATE|MAKEDATETIME|DATEPARSE)$/;
+function typeOf(work, n) {
+  switch (n.is) {
+    case "text": return "text";
+    case "date": return "date";
+    case "bool": case "not": case "in": return "bool";
+    case "field": return find({ ...work, notes: [] }, n).type || "";
+    case "if": case "case": return typeOf(work, n.cases[0][1]);
+    case "level": return typeOf(work, n.e);
+    case "op": return LEVEL[n.op] <= 4 ? "bool" : n.op === "+" && (typeOf(work, n.a) === "text" || typeOf(work, n.b) === "text") ? "text" : /[+-]/.test(n.op) ? (typeOf(work, n.a) === "date" && typeOf(work, n.b) !== "date" ? "date" : "number") : "number";
+    case "call": return TEXTS.test(n.name) ? "text" : DATES.test(n.name) ? "date" : /^(ATTR|MIN|MAX|IFNULL|ZN|LOOKUP)$/.test(n.name) ? typeOf(work, n.args[0]) : n.name === "IIF" ? typeOf(work, n.args[1]) : /^(ISNULL|CONTAINS|STARTSWITH|ENDSWITH|ISDATE)$/.test(n.name) ? "bool" : "number";
+  }
+  return "number";
+}
+
+/* The table a row-by-row expression walks over: the one most of its columns come from */
+function homeOf(work, n) {
+  const votes = new Map();
+  (function walk(n) {
+    if (n.is === "field") {
+      const f = find({ ...work, notes: [] }, n);
+      if (f.parameter) return;
+      if (f.calc && f.calc.tree && f.calc !== work.calc && ["whatif", "constant"].includes(natureOf(work.book, f.calc))) return walk(f.calc.tree);
+      votes.set(f.table, (votes.get(f.table) || 0) + 1);
+    }
+    kidsOf(n).forEach(walk);
+  })(n);
+  return [...votes].sort((a, b) => b[1] - a[1]).map(v => v[0])[0] || work.calc.source.main;
+}
+function inRows(work, n, over) {
+  const before = work.over;
+  work.over = over;
+  const piece = emit(work, n, "row");
+  work.over = before;
+  return piece;
+}
+
+function emit(work, n, mode) {
+  const go = x => emit(work, x, mode);
+  switch (n.is) {
+    case "number": return n.value;
+    case "text": return string(n.value);
+    case "bool": return n.value ? "TRUE()" : "FALSE()";
+    case "null": return "BLANK()";
+    case "date": {
+      const d = n.value.match(/^(\d{4})-(\d\d?)-(\d\d?)(?:[ T](\d\d?):(\d\d)(?::(\d\d))?)?/);
+      if (!d) { flag(work, "check", `Check how Power BI reads the date ${n.value}.`); return fn("DATEVALUE", string(n.value)); }
+      const day = fn("DATE", String(+d[1]), String(+d[2]), String(+d[3]));
+      return +d[4] || +d[5] || +d[6] ? join("+", day, fn("TIME", String(+d[4]), String(+d[5]), String(+(d[6] || 0)))) : day;
+    }
+    case "minus": return join("*", "-1", go(n.a));
+    case "not": return fn("NOT", go(n.a));
+    case "in": return `${flat(hold(go(n.a), 4))} IN {${n.list.map(item => flat(go(item))).join(", ")}}`;
+    case "if": {
+      if (n.cases.length === 1) return fn("IF", go(n.cases[0][0]), go(n.cases[0][1]), n.other && n.other.is !== "null" ? go(n.other) : null);
+      return fn("SWITCH", "TRUE()", ...n.cases.flat().map(go), n.other && n.other.is !== "null" ? go(n.other) : null);
+    }
+    case "case": return fn("SWITCH", go(n.subject), ...n.cases.flat().map(go), n.other && n.other.is !== "null" ? go(n.other) : null);
+    case "op": return operator(work, n, go);
+    case "field": return reference(work, n, mode);
+    case "level": return levelOfDetail(work, n, mode);
+    case "call": return callOf(work, n, mode, go);
+  }
+  return giveUp(work, "This formula uses something the reader does not know yet.");
+}
+
+function operator(work, n, go) {
+  const a = go(n.a), b = go(n.b);
+  if (n.op === "AND") return join("&&", a, b);
+  if (n.op === "OR") return join("||", a, b);
+  if (n.op === "%") return fn("MOD", a, b);
+  if (n.op === "/") return n.b.is === "number" && +n.b.value ? join("/", a, b) : fn("DIVIDE", a, b);
+  if (n.op === "+" && typeOf(work, n) === "text") return join("&", a, b);
+  return join(n.op, a, b);
+}
+
+function reference(work, n, mode) {
+  const f = find(work, n);
+  if (f.parameter) { work.parameters.add(f.name); return column(f.name + " Value"); }
+  if (f.set) return giveUp(work, `"${f.name}" is a set. Rebuild it as a group or a yes/no column, then point this at it.`);
+  if (f.calc && f.calc !== work.calc) {
+    const kind = natureOf(work.book, f.calc);
+    if (kind === "unread") return giveUp(work, `Depends on "${f.name}", which could not be read.`);
+    if (kind === "literal" || (kind === "whatif" && mode === "row")) return emit({ ...work, calc: f.calc }, f.calc.tree, mode);
+    if (kind !== "column" && kind !== "bin" && kind !== "group") return column(f.name);
+  }
+  const at = table(f.table) + column(f.name);
+  if (mode === "row") {
+    if (!work.over || work.over === f.table) return at;
+    flag(work, "check", `Needs a relationship from ${work.over} to ${f.table}.`);
+    return fn("RELATED", at);
+  }
+  if (mode === "visual") return column(f.name);
+  flag(work, "check", `"${f.name}" is used without a total. SELECTEDVALUE returns blank when there is more than one.`);
+  return fn("SELECTEDVALUE", at);
+}
+
+/* { FIXED ... } and friends */
+function levelOfDetail(work, n, mode) {
+  const inner = emit(work, n.e, "total"), over = homeOf(work, n.e), dims = dimensions(work, n);
+  if (!dims) return "BLANK()";
+  if (n.scope === "EXCLUDE") {
+    flag(work, "check", "EXCLUDE is relative to the sheet. Compare it on the finished visual.");
+    return fn("CALCULATE", inner, fn("REMOVEFILTERS", ...dims));
+  }
+  if (n.scope === "INCLUDE") {
+    flag(work, "check", "INCLUDE is relative to the sheet. Compare it on the finished visual.");
+    return fn("SUMX", spread(over, dims), fn("CALCULATE", inner));
+  }
+  flag(work, "check", mode === "row" ? "Matches Tableau unless the sheet uses context filters." : "FIXED ignores sheet filters in Tableau. Check which slicers should reach this.");
+  return fn("CALCULATE", inner, dims.length ? fn("ALLEXCEPT", table(over), ...dims) : fn("REMOVEFILTERS", table(over)));
+}
+function dimensions(work, n) {
+  const dims = [];
+  for (const d of n.dims) {
+    const f = d.is === "field" && find(work, d);
+    if (!f || f.parameter || f.set) { giveUp(work, "Fixed on a calculated value. Add that value as a column first, then use it here."); return null; }
+    dims.push(table(f.table) + column(f.name));
+  }
+  return dims;
+}
+const spread = (over, dims) => dims.length === 1 ? fn("VALUES", dims[0]) : fn("SUMMARIZE", table(over), ...dims);
+
+/* SUM, AVG, COUNTD... */
+function total(work, n, mode) {
+  const [arg, extra] = n.args, [onColumn, onRows, title] = TOTALS[n.name];
+  if (!arg) return giveUp(work, `${n.name} has nothing to work on.`);
+  const f = arg.is === "field" ? find(work, arg) : null;
+  if (mode === "visual") {
+    if (f && !f.parameter && title) {
+      const name = f.calc && f.calc.ones ? "Count of rows" : title + f.name;
+      work.needs.add(name);
+      return column(name);
+    }
+    const base = `${work.calc.name} base`;
+    flag(work, "check", `First create the measure ${column(base)} = ${flat(total({ ...work, notes: [] }, n, "total"))}`);
+    return column(base);
+  }
+  if (f && f.parameter) return reference(work, arg, mode);
+  if (f && f.calc && f.calc.ones && /SUM|COUNT/.test(n.name)) return fn("COUNTROWS", table(f.table));
+  if (f && !f.calc && work.book.tables.has(f.name) && n.name === "COUNT") return fn("COUNTROWS", table(f.name));
+  const kind = f && f.calc ? natureOf(work.book, f.calc) : "";
+  if (kind === "constant" || (kind === "whatif" && n.name === "SUM") || kind === "measure" || kind === "visual") return column(f.name);
+
+  const level = arg.is === "level" ? arg : kind === "column" && f.calc.tree && f.calc.tree.is === "level" ? f.calc.tree : null;
+  if (level) {
+    const home = level === arg ? work : { ...work, calc: f.calc };
+    if (!level.dims.length || level.scope === "EXCLUDE" || /^(SUM|MIN|MAX|ATTR)$/.test(n.name) && level.scope === "FIXED") return levelOfDetail(home, level, "total");
+    const dims = dimensions(home, level);
+    if (!dims || !onRows) return giveUp(work, "Counts the results of a level of detail. Build the inner table first with SUMMARIZE.");
+    flag(work, "check", level.scope === "FIXED" ? "Tableau ignores sheet filters here and this version respects them. Decide which you want." : "INCLUDE is relative to the sheet. Compare it on the finished visual.");
+    return fn(onRows, spread(homeOf(home, level.e), dims), fn("CALCULATE", emit(home, level.e, "total")));
+  }
+
+  if (f && !(kind === "whatif")) {
+    const at = table(f.table) + column(f.name);
+    return n.name === "PERCENTILE" ? fn(onColumn, at, emit(work, extra, "row")) : fn(onColumn, at);
+  }
+  // SUM(IF test THEN [x] END) is a filter in DAX
+  if (arg.is === "if" && arg.cases.length === 1 && (!arg.other || arg.other.is === "null") && arg.cases[0][1].is === "field") {
+    const value = find(work, arg.cases[0][1]), plainColumn = !value.parameter && !value.set && (!value.calc || natureOf(work.book, value.calc) === "column" && value.calc.tree.is !== "level");
+    if (plainColumn && n.name !== "PERCENTILE") {
+      const test = arg.cases[0][0], over = homeOf(work, test), simple = !usesMeasure(work, test);
+      const condition = inRows(work, test, over);
+      return fn("CALCULATE", fn(onColumn, table(value.table) + column(value.name)), simple ? fn("KEEPFILTERS", condition) : fn("FILTER", table(over), condition));
+    }
+  }
+  const over = homeOf(work, arg), body = inRows(work, arg, over);
+  if (n.name === "COUNTD") {
+    flag(work, "check", "Counts blank results as one value. Filter them out if that matters.");
+    return fn("COUNTROWS", fn("DISTINCT", fn("SELECTCOLUMNS", table(over), string("Value"), body)));
+  }
+  if (n.name === "PERCENTILE") return fn(onRows, table(over), body, emit(work, extra, "row"));
+  return fn(onRows, table(over), body);
+}
+function usesMeasure(work, n) {
+  if (n.is === "level") return true;
+  if (n.is === "field") {
+    const f = find({ ...work, notes: [] }, n);
+    if (f.parameter || (f.calc && natureOf(work.book, f.calc) !== "column")) return true;
+  }
+  return kidsOf(n).some(kid => usesMeasure(work, kid));
+}
+
+/* Table calculations become Power BI visual calculations */
+function tableCalc(work, n, mode, go) {
+  const [e, x, y] = n.args, offset = a => a && a.is === "number" ? +a.value : null;
+  if (WHOLE(n)) {
+    if (mode === "visual") return fn("COLLAPSEALL", go(e), "ROWS");
+    flag(work, "check", "Assumes the total runs over the whole visual, not each pane.");
+    return fn("CALCULATE", go(e), fn("ALLSELECTED"));
+  }
+  if (n.name === "RUNNING_SUM") return fn("RUNNINGSUM", go(e));
+  if (n.name === "WINDOW_AVG" && offset(x) <= 0 && offset(x) !== null && offset(y) === 0) return fn("MOVINGAVERAGE", go(e), String(1 - offset(x)));
+  if (n.name === "LOOKUP") {
+    if (offset(x) !== null) return offset(x) === 0 ? go(e) : fn(offset(x) < 0 ? "PREVIOUS" : "NEXT", go(e), Math.abs(offset(x)) > 1 ? String(Math.abs(offset(x))) : null);
+    if (x && x.is === "call" && (x.name === "FIRST" || x.name === "LAST")) return fn(x.name, go(e));
+  }
+  if (n.name === "INDEX") return fn("ROWNUMBER");
+  if (/^RANK(_DENSE|_UNIQUE)?$/.test(n.name) && e) {
+    const order = fn("ORDERBY", go(e), x && x.is === "text" && /^asc/i.test(x.value) ? "ASC" : "DESC");
+    return n.name === "RANK_UNIQUE" ? fn("ROWNUMBER", order) : fn("RANK", n.name === "RANK_DENSE" ? "DENSE" : "SKIP", order);
+  }
+  return giveUp(work, `${n.name} has no single-function match. Rebuild it as a visual calculation with WINDOW or OFFSET.`);
+}
+
+const PARTS = { year: "YEAR", quarter: "QUARTER", month: "MONTH", week: "WEEKNUM", weekday: "WEEKDAY", day: "DAY", hour: "HOUR", minute: "MINUTE", second: "SECOND" };
+function callOf(work, n, mode, go) {
+  if (isTotal(n)) return total(work, n, mode);
+  if (isTableCalc(n) && !/^(SCRIPT_|MODEL_|PREVIOUS_VALUE)/.test(n.name)) return tableCalc(work, n, mode, go);
+  const hard = BY_HAND.find(([pattern]) => pattern.test(n.name));
+  if (hard) return giveUp(work, hard[1]);
+  const [a, b, c] = n.args, arg = i => go(n.args[i]);
+  const part = a && a.is === "text" ? a.value.toLowerCase() : "";
+  if (SAME.has(n.name)) return fn(n.name, ...n.args.map(go));
+  switch (n.name) {
+    case "IIF": return fn("IF", arg(0), arg(1), c && c.is !== "null" ? arg(2) : null);
+    case "ZN": return fn("COALESCE", arg(0), "0");
+    case "IFNULL": return fn("COALESCE", arg(0), arg(1));
+    case "ISNULL": return fn("ISBLANK", arg(0));
+    case "MIN": case "MAX": return fn(n.name, arg(0), arg(1));
+    case "ROUND": return fn("ROUND", arg(0), b ? arg(1) : "0");
+    case "CEILING": case "FLOOR": return fn(n.name, arg(0), "1");
+    case "DIV": return fn("QUOTIENT", arg(0), arg(1));
+    case "SQUARE": return fn("POWER", arg(0), "2");
+    case "LOG": return fn("LOG", arg(0), b ? arg(1) : null);
+    case "INT": return typeOf(work, a) === "text" ? fn("TRUNC", fn("VALUE", arg(0))) : fn("TRUNC", arg(0));
+    case "FLOAT": return typeOf(work, a) === "text" ? fn("VALUE", arg(0)) : fn("CONVERT", arg(0), "DOUBLE");
+    case "STR": return fn("CONVERT", arg(0), "STRING");
+    case "TRIM": case "LTRIM": case "RTRIM":
+      flag(work, n.name === "TRIM" ? "info" : "check", n.name === "TRIM" ? "DAX TRIM also closes up double spaces inside the text." : `DAX has no ${n.name}. TRIM cleans both ends.`);
+      return fn("TRIM", arg(0));
+    case "MID": return fn("MID", arg(0), arg(1), c ? arg(2) : fn("LEN", arg(0)));
+    case "REPLACE": return fn("SUBSTITUTE", arg(0), arg(1), arg(2));
+    case "CONTAINS": flag(work, "info", "CONTAINSSTRING ignores upper and lower case."); return fn("CONTAINSSTRING", arg(0), arg(1));
+    case "STARTSWITH": case "ENDSWITH": return join("=", fn(n.name === "STARTSWITH" ? "LEFT" : "RIGHT", arg(0), b.is === "text" ? String(b.value.length) : fn("LEN", arg(1))), arg(1));
+    case "FIND": return fn("FIND", arg(1), arg(0), c ? arg(2) : "1", "0");
+    case "SPLIT": {
+      const at = c && c.is === "number" ? +c.value : 0;
+      if (!at || b.is !== "text") break;
+      flag(work, "check", "Works as long as the text has no | in it. Splitting in Power Query is safer.");
+      return fn(at > 0 ? "PATHITEM" : "PATHITEMREVERSE", b.value === "|" ? arg(0) : fn("SUBSTITUTE", arg(0), arg(1), '"|"'), String(Math.abs(at)));
+    }
+    case "SPACE": return fn("REPT", '" "', arg(0));
+    case "CHAR": return fn("UNICHAR", arg(0));
+    case "ASCII": return fn("UNICODE", arg(0));
+    case "USERNAME": flag(work, "check", "Returns the sign-in email, not the Tableau user name."); return fn("USERPRINCIPALNAME");
+    case "MAKEDATE": return fn("DATE", arg(0), arg(1), arg(2));
+    case "MAKETIME": return fn("TIME", arg(0), arg(1), arg(2));
+    case "MAKEDATETIME": return join("+", arg(0), arg(1));
+    case "DATETIME": return typeOf(work, a) === "text" ? join("+", fn("DATEVALUE", arg(0)), fn("TIMEVALUE", arg(0))) : arg(0);
+    case "DATE": return typeOf(work, a) === "text" ? fn("DATEVALUE", arg(0)) : fn("DATE", fn("YEAR", arg(0)), fn("MONTH", arg(0)), fn("DAY", arg(0)));
+    case "WEEK": return fn("WEEKNUM", arg(0));
+    case "ISOWEEK": return fn("WEEKNUM", arg(0), "21");
+    case "DATEPART": if (PARTS[part]) return fn(PARTS[part], arg(1)); break;
+    case "DATEDIFF":
+      if (PARTS[part] && part !== "weekday") {
+        if (part === "week") flag(work, "check", "Check that both tools start the week on the same day.");
+        return fn("DATEDIFF", arg(1), arg(2), part.toUpperCase());
+      }
+      break;
+    case "DATEADD": {
+      const months = { month: 1, quarter: 3, year: 12 }[part], days = { day: 1, weekday: 1, week: 7 }[part];
+      const times = k => k === 1 ? arg(1) : b.is === "number" ? String(+b.value * k) : join("*", arg(1), String(k));
+      if (months) return fn("EDATE", arg(2), times(months));
+      if (days) return b.is === "number" && +b.value < 0 ? join("-", arg(2), String(-b.value * days)) : join("+", arg(2), times(days));
+      break;
+    }
+    case "DATENAME": {
+      const format = { year: "yyyy", month: "mmmm", weekday: "dddd", day: "d" }[part];
+      if (format) return fn("FORMAT", arg(1), string(format));
+      if (PARTS[part]) return fn("CONVERT", fn(PARTS[part], arg(1)), "STRING");
+      break;
+    }
+    case "DATETRUNC": {
+      const d = arg(1), y = fn("YEAR", d), m = fn("MONTH", d);
+      if (part === "year") return fn("DATE", y, "1", "1");
+      if (part === "quarter") return fn("DATE", y, join("-", join("*", "3", fn("QUARTER", d)), "2"), "1");
+      if (part === "month") return fn("DATE", y, m, "1");
+      if (part === "day") return fn("DATE", y, m, fn("DAY", d));
+      if (part === "week") { flag(work, "check", "Assumes weeks start on Sunday."); return join("+", join("-", d, fn("WEEKDAY", d)), "1"); }
+      break;
+    }
+  }
+  return giveUp(work, `No rule for ${n.name}${part ? ` with "${part}"` : ""} yet.`);
+}
+
+const KINDS = { column: "Calculated column", measure: "Measure", whatif: "Measure", constant: "Measure", literal: "Measure", visual: "Visual calculation", bin: "Calculated column", group: "Group", unread: "Not read" };
+
+function convert(book, calc) {
+  const nature = natureOf(book, calc);
+  const work = { book, calc, notes: [], parameters: new Set(), needs: new Set(), over: "" };
+  calc.kind = KINDS[nature];
+  calc.table = calc.source.main;
+  let written = null;
+  if (nature === "unread") giveUp(work, `The reader could not follow this one: ${calc.problem}.`);
+  else if (nature === "group") giveUp(work, `Sorts ${calc.members.toLocaleString("en")} values into ${calc.buckets.toLocaleString("en")} groups. ${calc.members > 60 ? "A small lookup table is easier to maintain than New group at this size." : "Recreate it with New group."}`);
+  else if (nature === "bin") {
+    const f = find(work, { is: "field", origin: "", name: calc.on });
+    calc.table = f.table;
+    if (calc.sizeFrom) flag(work, "check", `Uses the current size of "${calc.sizeFrom}". A column cannot follow a parameter.`);
+    written = fn("FLOOR", table(f.table) + column(f.name), calc.size);
+  } else if (calc.ones) { calc.kind = "Measure"; written = fn("COUNTROWS", table(calc.table)); }
+  else {
+    calc.table = homeOf(work, calc.tree);
+    let piece;
+    if (nature === "column") {
+      piece = inRows(work, calc.tree, calc.table);
+      if (/\b(TODAY|NOW)\s*\(/i.test(calc.formula)) flag(work, "check", "A column is worked out at refresh, so today means the refresh date. Use a measure if it has to be live.");
+    }
+    else if (nature === "whatif" && calc.type !== "number") piece = giveUp(work, "Sorts rows by a parameter. A Power BI column cannot react to a slicer, so use a disconnected table or a field parameter.");
+    else if (nature === "whatif") {
+      flag(work, "info", "Uses a parameter, so it is a measure: columns do not react to slicers.");
+      piece = fn("SUMX", table(calc.table), inRows(work, calc.tree, calc.table));
+    } else piece = emit(work, calc.tree, nature === "visual" ? "visual" : "total");
+    written = piece;
+    if (nature === "visual") flag(work, "check", `Add this on the visual itself${work.needs.size ? `, next to ${series([...work.needs])}` : ""}, and check which way it runs.`);
+  }
+  if (work.parameters.size && nature !== "whatif") flag(work, "info", `Uses the parameter${work.parameters.size > 1 ? "s" : ""} ${series([...work.parameters])}.`);
+  const levels = work.notes.map(note => note.level);
+  calc.status = levels.includes("hand") ? "hand" : levels.includes("check") ? "check" : "ready";
+  calc.write = room => calc.status === "hand" || !written ? "" : layout(written, room);
+  calc.dax = calc.write(64);
+  calc.notes = work.notes.filter(note => calc.status !== "hand" || note.level === "hand").map(note => note.text);
+  return calc;
+}
+
+
+/* ============================================================================
+   C. WORKBOOK
+   ========================================================================= */
+const TYPES = { string: "text", integer: "number", real: "number", date: "date", datetime: "date", boolean: "bool" };
+const CONNECTORS = {                  // connection class: [what it is, how Power BI or Fabric gets to it]
+  snowflake: ["Snowflake", "Snowflake connector, or mirror it into OneLake"], sqlserver: ["SQL Server", "SQL Server connector"], azure_sqldw: ["Azure Synapse", "Azure Synapse connector"],
+  postgres: ["PostgreSQL", "PostgreSQL connector"], mysql: ["MySQL", "MySQL connector"], oracle: ["Oracle", "Oracle connector"], redshift: ["Amazon Redshift", "Amazon Redshift connector"],
+  bigquery: ["Google BigQuery", "Google BigQuery connector"], databricks: ["Databricks", "Azure Databricks connector, or mirror it into OneLake"], spark: ["Spark SQL", "Spark connector"],
+  teradata: ["Teradata", "Teradata connector"], saphana: ["SAP HANA", "SAP HANA connector"], vertica: ["Vertica", "Vertica connector"], athena: ["Amazon Athena", "Amazon Athena connector"],
+  "excel-direct": ["Excel", "Excel connector"], excel: ["Excel", "Excel connector"], textscan: ["CSV or text file", "Text/CSV connector"], "google-sheets": ["Google Sheets", "Google Sheets connector"],
+  salesforce: ["Salesforce", "Salesforce Objects connector"], msaccess: ["Access", "Access database connector"], pdf: ["PDF", "PDF connector"], semistructpassivestore: ["JSON", "JSON connector"],
+  sqlproxy: ["Published Tableau data source", "Rebuild it as a shared semantic model"], hyper: ["Tableau extract", "Go to the original source: Power BI cannot read extracts"], dataengine: ["Tableau extract", "Go to the original source: Power BI cannot read extracts"],
+  ogrdirect: ["Spatial file", "Convert it to a table first"], "webdata-direct": ["Web data connector", "Call the API from a Fabric pipeline or notebook"], genericodbc: ["ODBC", "ODBC connector"]
+};
+const MARKS = {
+  Bar: "Bar or column chart", Line: "Line chart", Area: "Area chart", Square: "Matrix with colour scales", Text: "Table or matrix", Pie: "Pie or donut chart", Circle: "Scatter chart", Shape: "Scatter chart",
+  Map: "Filled map", Multipolygon: "Filled map", Polygon: "Shape map, or Deneb", GanttBar: "Gantt visual from AppSource, or Deneb", Heatmap: "Azure Maps heat map"
+};
+const strip = name => (name || "").replace(/^\[|\]$/g, "").replaceAll("]]", "]");
+const tidy = name => strip(name).replace(/\$$/, "").replace(/\.(csv|txt|tsv)$/i, "").replace(/#(csv|txt|tsv)$/i, "");
+const children = (node, tag) => [...node.children].filter(kid => kid.tagName === tag || kid.tagName.endsWith("..." + tag));
+
+function readSource(node, fileName) {
+  const connections = [...node.querySelectorAll("connection")].filter(c => !c.closest("extract")).map(c => c.getAttribute("class")).filter(kind => kind && kind !== "federated");
+  const extracted = !!node.querySelector("extract");
+  const relations = [...node.getElementsByTagName("*")].filter(r => (r.tagName === "relation" || r.tagName.endsWith("...relation")) && !r.closest("extract"));
+  const tables = [...new Set(relations.filter(r => /^(table|text)$/.test(r.getAttribute("type"))).map(r => tidy(r.getAttribute("name"))).filter(name => name && name !== "sqlproxy"))];
+  const source = {
+    id: node.getAttribute("name") || "", name: node.getAttribute("caption") || strip(node.getAttribute("name")) || fileName.replace(/\.\w+$/, ""),
+    connections: [...new Set(connections)], extracted, tables, main: tables[0] || "", customSql: relations.some(r => r.getAttribute("type") === "text"), fields: new Map(), calcs: []
+  };
+  if (tables.length === 1 && tables[0] === "Extract") source.tables = [source.main = source.name];
+  if (!source.main) source.main = source.name;
+  const known = new Set(source.tables);
+  for (const record of node.querySelectorAll("metadata-record[class='column']")) {
+    const id = strip((record.querySelector("local-name") || {}).textContent);
+    if (!id || source.fields.has(id)) continue;
+    const parent = tidy((record.querySelector("parent-name") || {}).textContent), type = (record.querySelector("local-type") || {}).textContent;
+    source.fields.set(id, { name: id.replace(/ \((.+)\)$/, (all, from) => known.has(tidy(from)) ? "" : all), table: known.has(parent) ? parent : source.main, type: TYPES[type] || "" });
+  }
+  source.physical = source.fields.size;
+  for (const group of children(node, "group")) source.fields.set(strip(group.getAttribute("name")), { name: group.getAttribute("caption") || strip(group.getAttribute("name")), table: source.main, type: "bool", set: true });
+  for (const col of children(node, "column")) {
+    const id = strip(col.getAttribute("name")), calculation = children(col, "calculation")[0], before = source.fields.get(id);
+    const field = { name: col.getAttribute("caption") || (before ? before.name : id), table: before ? before.table : source.main, type: TYPES[col.getAttribute("datatype")] || "" };
+    if (calculation) {
+      const kind = calculation.getAttribute("class"), formula = calculation.getAttribute("formula") || "";
+      const calc = { id, name: field.name, source, type: field.type, role: col.getAttribute("role"), formula: formula.replace(/\r\n?/g, "\n").trim(), hidden: col.getAttribute("hidden") === "true", usedOn: new Set() };
+      if (kind === "bin") Object.assign(calc, { special: "bin", on: strip(formula), formula: `Bins of ${formula}`, size: calculation.getAttribute("size") || "", sizeFrom: strip((calculation.getAttribute("size-parameter") || "").split(".").pop()) });
+      else if (kind === "categorical-bin") Object.assign(calc, { special: "group", members: calculation.querySelectorAll("value").length, buckets: calculation.querySelectorAll("bin").length, formula: `Groups [${strip(calculation.getAttribute("column"))}]` });
+      else if (kind !== "tableau" || !formula) { source.fields.set(id, field); continue; }
+      else try { calc.tree = parse(formula); calc.ones = id === "Number of Records" && formula.trim() === "1"; } catch (error) { calc.problem = error.message; }
+      field.calc = calc;
+      source.calcs.push(calc);
+    }
+    source.fields.set(id, field);
+  }
+  return source;
+}
+
+const PILL = /\[(?:[^\]]|\]\])*\]\.\[((?:[^\]]|\]\])*)\]/g;
+function readSheet(node) {
+  const shelf = tag => [...((node.querySelector(`table > ${tag}`) || {}).textContent || "").matchAll(PILL)].map(m => m[1].replaceAll("]]", "]"));
+  const rows = shelf("rows"), cols = shelf("cols"), all = [...rows, ...cols];
+  const measure = pill => /(^|:)(sum|avg|min|max|cnt|ctd|med|std|stp|var|vrp|attr|usr):/.test(pill) && /:qk(:|$)/.test(pill) || /Multiple Values/.test(pill);
+  const time = pill => /^(t[a-z]{2}|none):.*:qk(:|$)/.test(pill) && !measure(pill);
+  const marks = [...new Set([...node.querySelectorAll("pane > mark")].map(m => m.getAttribute("class")))], drawn = marks.filter(kind => kind && kind !== "Automatic");
+  let visual;
+  if (all.some(pill => /(Latitude|Longitude)/.test(pill))) visual = drawn.some(kind => /Circle|Shape/.test(kind)) ? "Azure Maps bubble map" : "Filled map";
+  else if (drawn.length > 1) visual = drawn.includes("Bar") && drawn.includes("Line") ? "Line and column chart" : drawn.map(kind => MARKS[kind] || kind).join(" + ");
+  else if (/^(Circle|Shape)$/.test(drawn[0])) visual = rows.some(measure) && cols.some(measure) ? "Scatter chart" : all.some(measure) ? "Dot plot, built on a scatter chart" : "Table with icons";
+  else if (drawn.length === 1) visual = MARKS[drawn[0]] || drawn[0];
+  else if (rows.some(measure) && cols.some(measure)) visual = "Scatter chart";
+  else if (rows.some(measure) || cols.some(measure)) visual = all.some(time) ? "Line chart" : rows.some(measure) ? "Column chart" : "Bar chart";
+  else visual = all.some(time) ? "Timeline: a Gantt visual from AppSource, or Deneb" : "Table or matrix";
+  const uses = [...node.querySelectorAll("datasource-dependencies")].flatMap(dep => children(dep, "column").map(col => [dep.getAttribute("datasource"), strip(col.getAttribute("name"))]));
+  return { name: node.getAttribute("name"), mark: drawn.join(" + ") || "Automatic", visual, uses, filters: node.querySelectorAll("table > view > filter").length };
+}
+
+function read(xml, fileName) {
+  const page = new DOMParser().parseFromString(xml, "text/xml"), root = page.documentElement;
+  if (page.querySelector("parsererror") || !/^(workbook|datasource)$/.test(root.tagName)) throw new Error("not-tableau");
+  const nodes = root.tagName === "datasource" ? [root] : [...root.querySelectorAll(":scope > datasources > datasource")];
+  const book = { file: fileName, version: root.getAttribute("version") || "", parameters: new Map(), sources: [], byId: new Map(), tables: new Set() };
+  for (const node of nodes) {
+    if (node.getAttribute("name") === "Parameters") {
+      for (const col of children(node, "column")) {
+        const type = TYPES[col.getAttribute("datatype")] || "", raw = col.getAttribute("value") || "";
+        const value = type === "number" ? String(+(+raw).toPrecision(12)) : raw.replace(/^"|"$/g, "");
+        book.parameters.set(strip(col.getAttribute("name")), { name: col.getAttribute("caption") || strip(col.getAttribute("name")), type, value });
+      }
+      continue;
+    }
+    const source = readSource(node, fileName);
+    book.sources.push(source);
+    book.byId.set(source.id, source);
+    source.tables.forEach(name => book.tables.add(name));
+  }
+  const names = new Map([...root.querySelectorAll(":scope > worksheets > worksheet")].map(node => [node.getAttribute("name"), readSheet(node)]));
+  book.sheets = [...names.values()];
+  book.dashboards = [...root.querySelectorAll(":scope > dashboards > dashboard")].map(node => ({
+    name: node.getAttribute("name"), sheets: [...new Set([...node.querySelectorAll("zone")].map(zone => zone.getAttribute("name")).filter(name => names.has(name)))]
+  }));
+  book.calcs = book.sources.flatMap(source => source.calcs).filter(calc => !(calc.ones && !book.sheets.some(sheet => sheet.uses.some(([, id]) => id === calc.id))));
+  for (const calc of book.calcs) if (calc.sizeFrom) {
+    const parameter = book.parameters.get(calc.sizeFrom);
+    if (parameter) { calc.size = parameter.value; calc.sizeFrom = parameter.name; }
+  }
+
+  // which sheets use each calculated field, directly or through another one
+  const mark = (calc, sheet, trail = new Set()) => {
+    if (!calc || trail.has(calc)) return;
+    trail.add(calc).size; calc.usedOn.add(sheet);
+    if (calc.tree) (function walk(n) { if (n.is === "field") { const f = find({ book, calc, notes: [] }, n); if (f.calc) mark(f.calc, sheet, trail); } kidsOf(n).forEach(walk); })(calc.tree);
+  };
+  for (const sheet of book.sheets) for (const [sourceId, id] of sheet.uses) {
+    const source = book.byId.get(sourceId), field = source && source.fields.get(id);
+    if (field && field.calc) mark(field.calc, sheet.name);
+  }
+  book.calcs.forEach(calc => { calc.shown = readable(book, calc); });
+  book.calcs.forEach(calc => convert(book, calc));
+  book.count = { ready: 0, check: 0, hand: 0 };
+  book.calcs.forEach(calc => book.count[calc.status]++);
+  return book;
+}
+
+/* Tableau stores [Calculation_123...]. Show the names people gave their fields. */
+function readable(book, calc) {
+  return calc.formula.replace(/(\[(?:[^\]]|\]\])*\])(?:\.(\[(?:[^\]]|\]\])*\]))?/g, (all, first, second) => {
+    const f = find({ book, calc, notes: [] }, { origin: second ? strip(first) : "", name: strip(second || first) });
+    return column(f.name);
+  });
+}
+
+/* .twbx and .tdsx are zip files. Read only the directory and the one entry needed, so a 500 MB workbook opens as fast as a small one. */
+async function unzip(file) {
+  const view = async (from, to) => new DataView(await file.slice(from, to).arrayBuffer());
+  const tailAt = Math.max(0, file.size - 65557), tail = await view(tailAt, file.size);
+  let end = tail.byteLength - 22;
+  while (end >= 0 && tail.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("not-tableau");
+  const size = tail.getUint32(end + 12, true), start = tail.getUint32(end + 16, true), directory = await view(start, start + size);
+  let entry = null;
+  for (let at = 0; at + 46 <= directory.byteLength && directory.getUint32(at, true) === 0x02014b50;) {
+    const n = directory.getUint16(at + 28, true), name = new TextDecoder().decode(new Uint8Array(directory.buffer, at + 46, n));
+    const better = !entry || (/twb$/i.test(name) - /twb$/i.test(entry.name) || entry.name.length - name.length) > 0;
+    if (/\.(twb|tds)$/i.test(name) && better) entry = { name, method: directory.getUint16(at + 10, true), size: directory.getUint32(at + 20, true), at: directory.getUint32(at + 42, true) };
+    at += 46 + n + directory.getUint16(at + 30, true) + directory.getUint16(at + 32, true);
+  }
+  if (!entry) throw new Error("not-tableau");
+  const head = await view(entry.at, entry.at + 30), from = entry.at + 30 + head.getUint16(26, true) + head.getUint16(28, true), body = file.slice(from, from + entry.size);
+  if (entry.method === 0) return body.text();
+  if (typeof DecompressionStream === "undefined") throw new Error("old-browser");
+  return new Response(body.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+}
+async function open(file) {
+  const magic = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  return read(magic[0] === 0x50 && magic[1] === 0x4b ? await unzip(file) : await file.text(), file.name);
+}
+
+
+/* ============================================================================
+   D. EXPORT
+   ========================================================================= */
+const connector = kind => CONNECTORS[kind] || [kind, "Check for a Power BI connector, or use ODBC"];
+
+/* A script for TMDL view in Power BI Desktop: creates the measures and columns on tables that are already loaded */
+function tmdl(book) {
+  const name = text => /^[A-Za-z_]\w*$/.test(text) ? text : `'${text.replaceAll("'", "''")}'`;
+  const ready = book.calcs.filter(calc => calc.dax && calc.kind !== "Visual calculation"), out = ["createOrReplace", ""], homes = new Map();
+  ready.forEach(calc => homes.set(calc.table, [...(homes.get(calc.table) || []), calc]));
+  const used = [...book.parameters.values()].filter(p => ready.some(calc => calc.dax.includes(column(p.name + " Value"))));
+  [...homes].forEach(([home, calcs], i) => {
+    out.push(`\tref table ${name(home)}`, "");
+    if (!i) for (const p of used) out.push(`\t\t/// Tableau parameter. Swap this for a what-if parameter to make it adjustable.`, `\t\tmeasure ${name(p.name + " Value")} = ${p.type === "number" ? p.value : string(p.value)}`, "");
+    for (const calc of calcs) {
+      for (const note of [`From Tableau: ${calc.shown.replace(/\s+/g, " ")}`, ...calc.notes]) out.push(`\t\t/// ${note}`);
+      const head = `\t\t${calc.kind === "Measure" ? "measure" : "column"} ${name(calc.name)} =`, lines = calc.dax.split("\n");
+      if (lines.length === 1) out.push(`${head} ${lines[0]}`, ""); else out.push(head, ...lines.map(line => "\t\t\t\t" + line.replace(/ {4}/g, "\t")), "");
+    }
+  });
+  return out.join("\n");
+}
+
+const STATUS = { ready: "Converted", check: "Check", hand: "By hand" };
+function markdown(book) {
+  const cell = text => String(text).replace(/\s*\n\s*/g, " ").replaceAll("|", "\\|"), code = text => text ? "`" + cell(text).replaceAll("`", "'") + "`" : "";
+  const grid = (head, rows) => rows.length ? [`| ${head.join(" | ")} |`, `|${head.map(() => " --- ").join("|")}|`, ...rows.map(row => `| ${row.join(" | ")} |`), ""] : ["None.", ""];
+  const { ready, check, hand } = book.count;
+  return [
+    `# ${book.file}: Tableau to Power BI mapping`, "",
+    `${book.calcs.length} calculated fields: ${ready} converted, ${check} to check, ${hand} by hand. ${book.sources.length} data sources, ${book.sheets.length} sheets, ${book.dashboards.length} dashboards.`, "",
+    "The DAX is a draft. Test it against the Tableau numbers before you rely on it.", "",
+    "## Data sources", "", ...grid(["Data source", "Type", "In Power BI", "Tables", "Fields"], book.sources.map(s => [cell(s.name), s.connections.map(c => connector(c)[0]).join(", ") || "Not stated", s.connections.map(c => connector(c)[1]).join("; "), cell(s.tables.join(", ")), s.physical])),
+    "## Parameters", "", ...grid(["Parameter", "Current value"], [...book.parameters.values()].map(p => [cell(p.name), cell(p.value)])),
+    "## Calculated fields", "", ...grid(["Field", "Becomes", "Tableau", "DAX", "Status", "Notes", "Sheets"], book.calcs.map(c => [cell(c.name), c.kind, code(c.shown), code(c.write(Infinity)), STATUS[c.status], cell(c.notes.join(" ")), c.usedOn.size || "Not used"])),
+    "## Sheets", "", ...grid(["Sheet", "Tableau mark", "Power BI visual", "Filters"], book.sheets.map(s => [cell(s.name), s.mark, s.visual, s.filters])),
+    "## Dashboards", "", ...grid(["Dashboard", "Sheets"], book.dashboards.map(d => [cell(d.name), cell(d.sheets.join(", "))]))
+  ].join("\n");
+}
+
+return { open, read, tmdl, markdown, connector, STATUS, parse, _convert: convert };
+})();
+
+/* The demo workbook. Real Tableau XML, invented business. It goes through the same reader as your own file. */
+const SAMPLE_WORKBOOK = `<?xml version='1.0' encoding='utf-8' ?><workbook source-build='2024.3.0' version='18.1'><datasources><datasource hasconnection='false' inline='true' name='Parameters' version='18.1'><column caption='Price Change' datatype='real' name='[Parameter 1]' param-domain-type='range' role='measure' type='quantitative' value='0.05'><calculation class='tableau' formula='0.05' /></column></datasource><datasource caption='Milk collection' inline='true' name='federated.1collections' version='18.1'><connection class='federated'><named-connections><named-connection caption='dairy' name='snowflake.1'><connection class='snowflake' dbname='DAIRY' schema='OPERATIONS' /></named-connection></named-connections><relation connection='snowflake.1' name='Collections' table='[OPERATIONS].[COLLECTIONS]' type='table' /><metadata-records><metadata-record class='column'><remote-name>Collection Date</remote-name><local-name>[Collection Date]</local-name><parent-name>[Collections]</parent-name><local-type>date</local-type></metadata-record><metadata-record class='column'><remote-name>Route</remote-name><local-name>[Route]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Village</remote-name><local-name>[Village]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Farmer ID</remote-name><local-name>[Farmer ID]</local-name><parent-name>[Collections]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Litres</remote-name><local-name>[Litres]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Fat %</remote-name><local-name>[Fat %]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Price per Litre</remote-name><local-name>[Price per Litre]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record><metadata-record class='column'><remote-name>Rejected Litres</remote-name><local-name>[Rejected Litres]</local-name><parent-name>[Collections]</parent-name><local-type>real</local-type></metadata-record></metadata-records></connection><column caption="Milk Value" datatype='real' name='[Calculation_01]' role='measure' type='quantitative'><calculation class='tableau' formula="[Litres] * [Price per Litre]" /></column><column caption="Average Price" datatype='real' name='[Calculation_02]' role='measure' type='quantitative'><calculation class='tableau' formula="SUM([Calculation_01]) / SUM([Litres])" /></column><column caption="Rejection Rate" datatype='real' name='[Calculation_03]' role='measure' type='quantitative'><calculation class='tableau' formula="ZN(SUM([Rejected Litres])) / SUM([Litres])" /></column><column caption="Active Farmers" datatype='integer' name='[Calculation_04]' role='measure' type='quantitative'><calculation class='tableau' formula="COUNTD([Farmer ID])" /></column><column caption="Quality Band" datatype='string' name='[Calculation_05]' role='dimension' type='nominal'><calculation class='tableau' formula='IF [Fat %] &gt;= 4.5 THEN "Premium"&#10;ELSEIF [Fat %] &gt;= 3.5 THEN "Standard"&#10;ELSE "Low fat" END' /></column><column caption="Premium Litres" datatype='real' name='[Calculation_06]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [Calculation_05] = "Premium" THEN [Litres] END)' /></column><column caption="Collection Month" datatype='date' name='[Calculation_07]' role='dimension' type='nominal'><calculation class='tableau' formula="DATETRUNC('month', [Collection Date])" /></column><column caption="Value at New Price" datatype='real' name='[Calculation_08]' role='measure' type='quantitative'><calculation class='tableau' formula="SUM([Litres] * [Price per Litre] * (1 + [Parameters].[Parameter 1]))" /></column><column caption="First Collection" datatype='date' name='[Calculation_09]' role='dimension' type='nominal'><calculation class='tableau' formula="{ FIXED [Farmer ID] : MIN([Collection Date]) }" /></column><column caption="Running Litres" datatype='real' name='[Calculation_10]' role='measure' type='quantitative'><calculation class='tableau' formula="RUNNING_SUM(SUM([Litres]))" /></column><column caption="Change on Last Month" datatype='real' name='[Calculation_11]' role='measure' type='quantitative'><calculation class='tableau' formula="(SUM([Litres]) - LOOKUP(SUM([Litres]), -1)) / LOOKUP(SUM([Litres]), -1)" /></column><column caption="Route Code" datatype='string' name='[Calculation_12]' role='dimension' type='nominal'><calculation class='tableau' formula="REGEXP_EXTRACT([Route], '^([A-Z]+)')" /></column></datasource><datasource caption='Route targets' inline='true' name='federated.1targets' version='18.1'><connection class='federated'><named-connections><named-connection caption='targets' name='excel-direct.1'><connection class='excel-direct' filename='route-targets.xlsx' /></named-connection></named-connections><relation connection='excel-direct.1' name='Targets' table='[Targets$]' type='table' /><metadata-records><metadata-record class='column'><remote-name>Month</remote-name><local-name>[Month]</local-name><parent-name>[Targets]</parent-name><local-type>date</local-type></metadata-record><metadata-record class='column'><remote-name>Route</remote-name><local-name>[Route]</local-name><parent-name>[Targets]</parent-name><local-type>string</local-type></metadata-record><metadata-record class='column'><remote-name>Target Litres</remote-name><local-name>[Target Litres]</local-name><parent-name>[Targets]</parent-name><local-type>real</local-type></metadata-record></metadata-records></connection></datasource></datasources><worksheets><worksheet name="Litres by route"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Route]' /><column datatype='real' name='[Litres]' /><column datatype='real' name='[Calculation_03]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Bar' /></pane></panes><rows>[federated.1collections].[none:Route:nk]</rows><cols>[federated.1collections].[sum:Litres:qk]</cols></table></worksheet><worksheet name="Daily collection"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Litres]' /><column datatype='real' name='[Collection Date]' /><column datatype='real' name='[Calculation_10]' /></datasource-dependencies></view><panes><pane><mark class='Automatic' /></pane></panes><rows>[federated.1collections].[sum:Litres:qk]</rows><cols>[federated.1collections].[tdy:Collection Date:qk]</cols></table></worksheet><worksheet name="Quality mix"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Litres]' /><column datatype='real' name='[Calculation_05]' /><column datatype='real' name='[Calculation_07]' /><column datatype='real' name='[Calculation_06]' /></datasource-dependencies></view><panes><pane><mark class='Area' /></pane></panes><rows>[federated.1collections].[sum:Litres:qk]</rows><cols>[federated.1collections].[none:Collection Month:qk]</cols></table></worksheet><worksheet name="Rejection heat map"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Village]' /><column datatype='real' name='[Collection Date]' /><column datatype='real' name='[Calculation_03]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Square' /></pane></panes><rows>[federated.1collections].[none:Village:nk]</rows><cols>[federated.1collections].[mn:Collection Date:ok]</cols></table></worksheet><worksheet name="Farmer detail"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Farmer ID]' /><column datatype='real' name='[Calculation_09]' /><column datatype='real' name='[Calculation_04]' /><column datatype='real' name='[Calculation_02]' /><column datatype='real' name='[Calculation_01]' /></datasource-dependencies><filter class='categorical' column='[federated.1collections].[none:Route:nk]' /></view><panes><pane><mark class='Text' /></pane></panes><rows>[federated.1collections].[none:Farmer ID:nk]</rows><cols>[federated.1collections].[:Measure Names]</cols></table></worksheet><worksheet name="What-if price"><table><view><datasources><datasource name='federated.1collections' /></datasources><datasource-dependencies datasource='federated.1collections'><column datatype='real' name='[Route]' /><column datatype='real' name='[Calculation_08]' /></datasource-dependencies></view><panes><pane><mark class='Automatic' /></pane></panes><rows>[federated.1collections].[usr:Value at New Price:qk]</rows><cols>[federated.1collections].[none:Route:nk]</cols></table></worksheet></worksheets><dashboards><dashboard name='Collection overview'><zones><zone name='Litres by route' /><zone name='Daily collection' /><zone name='Quality mix' /><zone name='Rejection heat map' /></zones></dashboard><dashboard name='Farmer view'><zones><zone name='Farmer detail' /><zone name='What-if price' /></zones></dashboard></dashboards></workbook>`;
+</script>
+
+<script>
+/* ============================================================================
+   4. ENGINE
+   A. Setup    puts the page in, sizes the headline, loads the fonts
+   B. Crew     18 cursors on one fixed canvas: draw the box, fill it, paint it
+   C. Swarm    760 small cursors on the contact canvas
+   D. Lab      the parser section: open a file, show the draft, copy it out
+   E. Loop     one requestAnimationFrame for everything. It stops when nothing moves.
+   ========================================================================= */
+(() => {
+"use strict";
+
+const DATA = PORTFOLIO_DATA;
+const ACCENT = "#FFE500", WIRE = "#1e90ff", PAPER = "#f5f5f5", INK = "#050505";
+const TAU = Math.PI * 2;
+
+/* Speed of the build. Times are in seconds. */
+const TEMPO = {
+  intro: 1.5,                                                  // orbit before the burst
+  gap: .045,                                                   // pause between handing out jobs
+  fly:  distance => clamp(.2 + distance / 2400, .22, .6),      // travel to the next job
+  draw: diagonal => clamp(.2 + diagonal / 2400, .22, .5),      // drag out the box
+  type: letters  => clamp(.3 + letters / 240, .32, 1.2),       // type the text
+  paint: width   => clamp(.16 + width / 900, .24, .62),        // wipe on the yellow
+  ring: .95                                                    // paint the portrait ring
+};
+
+const clamp  = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const rand   = (lo, hi) => lo + Math.random() * (hi - lo);
+const ease   = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
+const smooth = t => t * t * (3 - 2 * t);
+const $ = (selector, root = document) => root.querySelector(selector);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+
+/* ============================================================================
+   A. SETUP
+   ========================================================================= */
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const key in attrs) node.setAttribute(key, attrs[key]);
+  node.append(...kids);
+  return node;
+}
+
+const parts = renderPage(DATA);
+for (const id in parts) document.getElementById(id).innerHTML = parts[id];
+document.querySelector("#intro b").textContent = DATA.nav.wordmark;
+{
+  const photo = document.querySelector(".portrait img");       // a missing photo falls back to the monogram
+  photo.onerror = () => { photo.onerror = null; photo.src = renderPage.monogram; };
+}
+
+/* Remembers that the opening has been played. Fails quietly where storage is switched off. */
+const memory = {
+  get seen() { try { return localStorage.getItem("ankit-opening") === "seen"; } catch { return false; } },
+  save() { try { localStorage.setItem("ankit-opening", "seen"); } catch { /* private window: play it again next time */ } }
+};
 
 /* Size each headline line so all of them end on the same edge */
 function fitHeadline() {
@@ -1011,7 +2217,7 @@ function loadFonts() {
    re-laid-out: text is typed by moving one clip-path along the glyph edges.
    ========================================================================= */
 const canvas = $("#overlay"), ctx = canvas.getContext("2d");
-const introEl = $("#intro");
+const introEl = $("#intro"), skip = $("#skip");
 const view = { w: 0, h: 0, dpr: 0, scale: 1, gutter: 0, stale: true };
 const crew = [], chapters = [], queue = [], active = new Set(), ripples = [];
 const jobsOf = new Map();
@@ -1119,7 +2325,8 @@ class Cursor {
       (parked ? h.x : h.x0) + Math.sin(clock * .9 + this.seed) * 7 + Math.sin(clock * .41 + this.seed * 2) * 6,
       (parked ? h.y : h.y0) + Math.cos(clock * .7 + this.seed) * 9 + Math.sin(clock * .33 + this.seed * 3) * 8,
       parked ? 4.2 : 4, dt);
-    const want = waiting ? 1 : room ? (this.rested < 4 ? 1 : this.i % 3 ? 0 : .7) : (this.rested < .7 ? 1 : 0);
+    const linger = room ? (this.i % 3 ? 4 : 14) : .7;            // a few stay in the margin a little longer, then everyone leaves
+    const want = waiting || this.rested < linger ? 1 : 0;
     this.alpha += (want - this.alpha) * Math.min(1, dt * 5);
     if (!want && this.alpha < .02) this.alpha = 0;
     return this.alpha > 0;
@@ -1237,7 +2444,8 @@ class Job {
     if (kind === "card" || kind === "portrait") node.animate({ opacity: [0, 1] }, { duration: 200, easing: "ease-out" });
     if (kind === "pill") node.animate({ transform: ["scale(.9)", "none"] }, { duration: 190, easing: "cubic-bezier(.2, 1.7, .4, 1)" });
     if (kind === "tags") {
-      [...node.children].forEach((tag, i) => tag.animate({ opacity: [0, 1], transform: ["scale(.8)", "none"] }, { duration: 160, delay: i * 55, fill: "backwards", easing: "ease-out" }));
+      const gap = Math.min(55, 700 / node.children.length);
+      [...node.children].forEach((tag, i) => tag.animate({ opacity: [0, 1], transform: ["scale(.8)", "none"] }, { duration: 160, delay: i * gap, fill: "backwards", easing: "ease-out" }));
     }
     if (kind === "art") {
       node.classList.add("is-inking");
@@ -1342,7 +2550,31 @@ class Chapter {
   finish() { this.begun = true; this.jobs.forEach(job => job.finish()); }
   reset() { this.begun = false; this.jobs.forEach(job => job.reset()); }
   get done() { return this.jobs.every(job => job.done); }
-  check() { if (this.door.id === "contact" && this.done && !calm) joinSwarm(); }
+  check() {
+    if (!this.done) return;
+    if (this === chapters[0]) openingOver();
+    if (this.door.id === "contact" && !calm) joinSwarm();
+  }
+}
+
+/* New content inside a finished section, such as the results for a file someone just opened */
+function stage(root, animate) {
+  retire(node => root.contains(node) || !node.isConnected);
+  if (!animate || calm) return;
+  const chapter = new Chapter(root, [root]);
+  chapters.push(chapter);
+  chapter.jobs.forEach(job => eyes.observe(job.node));
+  chapter.begin();
+}
+function retire(match) {
+  for (const [node, jobs] of jobsOf) {
+    if (!match(node)) continue;
+    jobs.forEach(job => { job.chapter = null; job.finish(); });
+    jobsOf.delete(node);
+    eyes.unobserve(node);
+  }
+  for (const chapter of chapters) chapter.jobs = chapter.jobs.filter(job => job.chapter);
+  for (let i = chapters.length; i--;) if (!chapters[i].jobs.length) chapters.splice(i, 1);
 }
 
 /* Last scene: the 18 fly up into the 760 */
@@ -1392,6 +2624,7 @@ function assign() {
 
 /* ---------- opening scene ---------- */
 function openingScene() {
+  skip.hidden = false;
   intro.on = true;
   intro.t = 0;
   introEl.hidden = false;
@@ -1399,11 +2632,20 @@ function openingScene() {
   crew.forEach(cursor => cursor.reset());
   wake();
 }
+function openingOver() {
+  skip.hidden = true;
+  memory.save();
+}
+/* Someone who has seen it: the finished page straight away, with only the yellow still to paint */
+function welcomeBack() {
+  for (const chapter of chapters) for (const job of chapter.jobs) if (chapter !== chapters[0] || job.kind !== "paint") job.finish();
+  chapters[0].begin();
+}
 function orbit(dt) {
   intro.t += dt;
   const t = intro.t, cx = view.w / 2, cy = view.h / 2;
   const enter = 1 - (1 - clamp(t / .6, 0, 1)) ** 3, squeeze = 1 - .36 * smooth(clamp((t - TEMPO.intro + .36) / .36, 0, 1));
-  const rx = Math.min(view.w * .37, 330) * squeeze, ry = Math.min(view.h * .33, 260) * squeeze, far = Math.max(view.w, view.h);
+  const rx = Math.min(view.w * .37, 330) * squeeze, ry = Math.min(view.h * .33, 260, view.h / 2 - 130) * squeeze, far = Math.max(view.w, view.h);
   crew.forEach((cursor, i) => {
     const angle = i / crew.length * TAU + t * 1.5 + t * t * 1.25, out = (1 - enter) * far;
     cursor.place(cx + Math.cos(angle) * (rx + out), cy + Math.sin(angle) * (ry + out), dt);
@@ -1551,8 +2793,9 @@ const swarm = (() => {
   const TINT = new Uint8Array(N);
   const tints = [PAPER, "#8e8e93", ACCENT];
   const mouse = { x: 0, y: 0, over: false };
+  const button = $("#pause");
   let canvas, g, w = 0, h = 0, dpr = 1, atlas, cell = 0, arrow = 9, spots = {};
-  let started = false, seen = false, stale = true, step = 0, t = 0, time = 0, shape = "cloud";
+  let started = false, seen = false, stale = true, paused = false, step = 0, t = 0, time = 0, shape = "cloud";
 
   for (let i = 0; i < N; i++) {
     TINT[i] = Math.random() < .085 ? 2 : Math.random() < .3 ? 1 : 0;
@@ -1650,7 +2893,7 @@ const swarm = (() => {
   }
 
   function frame(dt) {
-    if (!started || !seen || calm) return false;
+    if (!started || !seen || paused) return false;
     if (stale) { resize(); if (shape !== "cloud") aim(shape); }
     time += dt; t += dt;
     if (t > (shape === "cloud" ? 2.6 : 3.7)) { t = 0; step = (step + 1) % sequence.length; aim(sequence[step]); }
@@ -1699,7 +2942,7 @@ const swarm = (() => {
   return {
     mount(node) {
       canvas = node; g = canvas.getContext("2d");
-      new ResizeObserver(() => { stale = true; if (calm) this.settle(); else wake(); }).observe(canvas);
+      new ResizeObserver(() => { stale = true; if (paused) this.settle(); else wake(); }).observe(canvas);
       new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; wake(); }).observe(canvas);
       new IntersectionObserver(([entry]) => { if (entry.isIntersecting) this.warm(); }, { rootMargin: "1400px 0px" }).observe(canvas);
       const track = event => { const r = canvas.getBoundingClientRect(); mouse.x = event.clientX - r.left; mouse.y = event.clientY - r.top; mouse.over = true; };
@@ -1712,7 +2955,8 @@ const swarm = (() => {
     start() {
       if (started) return;
       started = true;
-      if (calm) return this.settle();
+      if (calm) this.pause(true);
+      if (paused) return this.settle();
       if (stale) resize();
       for (let i = 0; i < N; i++) {                            // everyone pours out of the middle
         const a = rand(0, TAU), v = rand(60, 620);
@@ -1735,11 +2979,18 @@ const swarm = (() => {
       later(() => { if (!stale && !spots[next]) spots[next] = sample(next); this.warm(); });
     },
     stir([x, y]) { kick(w * x, h * y, 190, clamp(w * .08, 30, 110)); },
-    settle() {                                                 // reduced motion: one still frame, last word in the sequence
+    pause(on) {
+      paused = on;
+      button.classList.toggle("is-paused", on);
+      button.setAttribute("aria-label", on ? "Play the animation" : "Pause the animation");
+      if (!on) wake();
+    },
+    get paused() { return paused; },
+    settle() {                                                 // one still frame, spelling the current word or the last one
       if (!canvas.clientWidth) return;
       resize();
       X.forEach((_, i) => { X[i] = rand(0, w); Y[i] = rand(0, h); });
-      aim([...sequence].reverse().find(name => name !== "cloud") || "heart");
+      aim(shape !== "cloud" ? shape : [...sequence].reverse().find(name => name !== "cloud") || "heart");
       X.set(TX); Y.set(TY); TURN.fill(0);
       paint();
     },
@@ -1749,7 +3000,133 @@ const swarm = (() => {
 
 
 /* ============================================================================
-   D. LOOP AND STARTUP
+   D. LAB
+   The parser section. TableauReader does the reading; this shows the result and
+   hands new rows to the crew, so the cursors type out the DAX.
+   ========================================================================= */
+const lab = (() => {
+  const { text, safe } = renderPage, FIRST = 6;
+  const root = $("#lab"), results = $("#lab-results"), advice = $("#lab-advice"), input = $("#lab-input");
+  const count = (n, one, many = one + "s") => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+  let book = null, tab = "formulas", all = false, own = false, timer = 0;
+
+  const TABS = {
+    formulas:   { label: () => count(book.calcs.length, "formula"), rows: () => book.calcs, row: formula, none: "This workbook has no calculated fields. The other tabs still show its data sources, sheets and dashboards." },
+    sources:    { label: () => count(book.sources.length, "source"), rows: () => book.sources, row: source, none: "This file has no data sources in it." },
+    sheets:     { label: () => count(book.sheets.length, "sheet"), rows: () => book.sheets, row: sheet, none: "This file has no sheets. A .tds or .tdsx file only holds a data source." },
+    dashboards: { label: () => count(book.dashboards.length, "dashboard"), rows: () => book.dashboards, row: dashboard, none: "This workbook has no dashboards." }
+  };
+  const words = 'data-build="text"';
+
+  function formula(calc) {
+    // how many characters fit on a line of DAX, from the column widths in the stylesheet
+    const wide = innerWidth > 960, room = Math.max(30, Math.floor(wide ? (root.clientWidth - 402) * .537 / 7.5 : (root.clientWidth - 48) / 7.5));
+    const idle = book.sheets.length && !calc.usedOn.size;
+    return `<article class="calc" data-build="frame">
+      <div><h4 ${words}>${text(calc.name)}</h4><small ${words}>${calc.kind}${idle ? ", not used on any sheet" : ""}</small></div>
+      <pre class="code code-tableau" data-from="Tableau" ${words}>${safe(calc.shown)}</pre>
+      <div class="calc-out">${calc.dax ? `<pre class="code code-dax" data-from="DAX" ${words}>${safe(calc.write(room))}</pre>` : ""}${calc.notes.map(note => `<p class="calc-note" ${words}>${text(note)}</p>`).join("")}</div>
+      <span class="chip chip-${calc.status}" data-build="pill"${calc.status === "ready" ? ' data-paint="x"' : ""}>${TableauReader.STATUS[calc.status]}</span>
+    </article>`;
+  }
+  const item = (name, small, middle, end) => `<article class="item"><div><h4>${text(name)}</h4>${small ? `<small>${text(small)}</small>` : ""}</div><p>${middle}</p><p>${end}</p></article>`;
+  function source(s) {
+    const kinds = s.connections.map(kind => TableauReader.connector(kind));
+    return item(s.name, `${count(s.physical, "field")}${s.extracted ? ", uses an extract" : ""}`,
+      text(kinds.map(k => k[0]).join(", ") || "Connection not stated") + (s.tables.length ? `<small>${text(s.tables.slice(0, 6).join(", "))}${s.tables.length > 6 ? ` and ${s.tables.length - 6} more` : ""}${s.customSql ? ". Includes custom SQL" : ""}</small>` : ""),
+      text([...new Set(kinds.map(k => k[1]))].join(". ") || "Check the source with its owner"));
+  }
+  function sheet(s) { return item(s.name, s.filters ? count(s.filters, "filter") : "", `${s.mark === "Automatic" ? "Automatic mark" : text(s.mark)}`, text(s.visual)); }
+  function dashboard(d) { return item(d.name, "", d.sheets.length ? text(d.sheets.join(", ")) : "No sheets placed on it", `One report page, ${count(d.sheets.length, "visual")}`); }
+
+  function render(animate) {
+    const { ready, check, hand } = book.count, total = book.calcs.length, view = TABS[tab], rows = view.rows(), shown = all ? rows : rows.slice(0, FIRST);
+    const rest = [check && `${check} to check`, hand && `${hand} by hand`].filter(Boolean).join(", ");
+    results.innerHTML = `
+      ${total ? `<div class="score"><div><strong ${words}>${ready} of ${count(total, "formula")} converted</strong><p class="score-rest" ${words}>${rest || "Nothing left to check by hand"}</p></div>
+        <div class="squares" data-build="tags" aria-hidden="true">${book.calcs.slice(0, 200).map(calc => `<i class="${calc.status}" title="${safe(calc.name)}"></i>`).join("")}</div></div>` : ""}
+      <div class="tabs" role="tablist" aria-label="What the workbook contains">${Object.entries(TABS).map(([key, { label }]) => `<button type="button" role="tab" id="tab-${key}" data-tab="${key}" aria-selected="${key === tab}" aria-controls="lab-panel" tabindex="${key === tab ? 0 : -1}">${label()}</button>`).join("")}</div>
+      <div id="lab-panel" role="tabpanel" aria-labelledby="tab-${tab}">${tab === "formulas" && total ? `<div class="calc-head" aria-hidden="true"><span>Field</span><span>Tableau</span><span>DAX</span></div>` : ""}${shown.map(view.row).join("") || `<p class="empty">${view.none}</p>`}
+        ${rows.length > shown.length ? `<button class="more" type="button" id="lab-more">Show all ${rows.length}</button>` : ""}</div>`;
+    stage(results, animate);
+  }
+  function show(next, isOwn, animate) {
+    book = next; own = isOwn; tab = next.calcs.length ? "formulas" : next.sources.length ? "sources" : "formulas"; all = false;
+    $("#lab-name").textContent = book.file;
+    $("#lab-about").textContent = own ? `Tableau ${book.version || "file"} format, read on this device` : "A sample workbook, made up for this demo";
+    $("#lab-sample").hidden = !own;
+    say(DATA.parser.advice);
+    $("#lab-copy").disabled = !book.calcs.some(calc => calc.dax && calc.kind !== "Visual calculation");
+    render(animate);
+  }
+  function say(message, seconds) {
+    clearTimeout(timer);
+    advice.textContent = message;
+    if (seconds) timer = setTimeout(() => { advice.textContent = DATA.parser.advice; }, seconds * 1000);
+  }
+  async function take(file) {
+    if (!file) return;
+    say(`Reading ${file.name}...`);
+    try {
+      show(await TableauReader.open(file), true, true);
+      root.scrollIntoView();                                   // give the result the whole screen
+    } catch (error) {
+      say(error.message === "old-browser" ? "This browser cannot unpack packaged workbooks. Save yours as a .twb and open that." : "That is not a Tableau file. Choose a .twb, .twbx, .tds or .tdsx.");
+    }
+    input.value = "";
+  }
+  const sample = animate => show(TableauReader.read(SAMPLE_WORKBOOK, "dairy-operations.twb"), false, animate);
+
+  function mount() {
+    // Phones grey out file types they do not know, so only filter where there is a mouse
+    if (matchMedia("(pointer: fine)").matches) input.accept = ".twb,.twbx,.tds,.tdsx";
+    input.addEventListener("change", () => take(input.files[0]));
+    $("#lab-sample").addEventListener("click", () => sample(true));
+    $("#lab-copy").addEventListener("click", async () => say(await copy(TableauReader.tmdl(book)) ? "Copied. In Power BI Desktop, open TMDL view, paste it and press Apply. Load the tables first." : "Your browser blocked the copy. Use Download mapping instead.", 9));
+    $("#lab-save").addEventListener("click", () => {
+      const link = el("a", { href: URL.createObjectURL(new Blob([TableauReader.markdown(book)], { type: "text/markdown" })), download: book.file.replace(/\.\w+$/, "") + "-mapping.md" });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    });
+    results.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.id === "lab-more") all = true; else { tab = button.dataset.tab; all = false; }
+      render(false);
+      $(`#tab-${tab}`).focus({ preventScroll: true });
+    });
+    results.addEventListener("keydown", event => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key], keys = Object.keys(TABS);
+      if (!step || event.target.getAttribute("role") !== "tab") return;
+      tab = keys[(keys.indexOf(tab) + step + keys.length) % keys.length]; all = false;
+      render(false);
+      $(`#tab-${tab}`).focus({ preventScroll: true });
+    });
+    // A file can be dropped anywhere on the page
+    const carriesFile = event => event.dataTransfer && [...event.dataTransfer.types].includes("Files");
+    window.addEventListener("dragover", event => { if (carriesFile(event)) { event.preventDefault(); root.classList.add("is-over"); } });
+    window.addEventListener("dragleave", event => { if (!event.relatedTarget) root.classList.remove("is-over"); });
+    window.addEventListener("drop", event => { if (carriesFile(event)) { event.preventDefault(); root.classList.remove("is-over"); take(event.dataTransfer.files[0]); } });
+    book = TableauReader.read(SAMPLE_WORKBOOK, "dairy-operations.twb");
+  }
+  return { mount, sample };
+})();
+
+async function copy(words) {
+  try { await navigator.clipboard.writeText(words); return true; } catch { /* fall through to the older way */ }
+  const box = el("textarea", { class: "offscreen", readonly: "" });
+  box.value = words;
+  document.body.append(box);
+  box.select();
+  let done = false;
+  try { done = document.execCommand("copy"); } catch { /* blocked */ }
+  box.remove();
+  return done;
+}
+
+
+/* ============================================================================
+   E. LOOP AND STARTUP
    ========================================================================= */
 let calm = reduceMotion.matches;                               // true: show everything finished, animate nothing
 let raf = 0, last = 0;
@@ -1777,6 +3154,7 @@ function tick(now) {
 function finishAll() {
   intro.on = false;
   introEl.hidden = true;
+  openingOver();
   queue.length = ripples.length = 0;
   for (const job of [...active]) job.finish();
   chapters.forEach(chapter => chapter.finish());
@@ -1787,13 +3165,13 @@ function replay() {
   active.clear();
   queue.length = ripples.length = 0;
   swarm.reset();
+  if (swarm.paused) swarm.pause(false);
   chapters.forEach(chapter => { chapter.reset(); doors.unobserve(chapter.door); });
   window.scrollTo({ top: 0, behavior: "instant" });
   openingScene();
+  jobsOf.forEach(([job], node) => { if (!job.pinned) eyes.observe(node); });
   chapters.slice(1).forEach(chapter => doors.observe(chapter.door));
 }
-
-render();
 
 // Which elements are on screen: only those get built
 const navHeight = $("#nav").offsetHeight;
@@ -1811,17 +3189,31 @@ const eyes = new IntersectionObserver(entries => {
 const doors = new IntersectionObserver(entries => {
   for (const { target: door, isIntersecting } of entries) {
     if (!isIntersecting) continue;
-    chapters.find(chapter => chapter.door === door).begin();
+    chapters.filter(chapter => chapter.door === door).forEach(chapter => chapter.begin());
     doors.unobserve(door);
   }
 }, { rootMargin: "0px 0px -10% 0px" });
 
+lab.mount();
+lab.sample(false);
 crew.push(...DATA.cursors.map((info, i) => new Cursor(info, i)));
 chapters.push(new Chapter($("#top"), [$("#nav"), $("#top")]));
-for (const id of ["about", "work", "stack", "contact"]) chapters.push(new Chapter($("#" + id), [$("#" + id)]));
+for (const section of document.querySelectorAll("main > section:not(#top)")) chapters.push(new Chapter(section, [section]));
 swarm.mount($(".swarm canvas"));
+document.documentElement.classList.remove("js");               // every element now has its own state
 
 $("#replay").addEventListener("click", replay);
+skip.addEventListener("click", finishAll);
+$("#pause").addEventListener("click", () => swarm.pause(!swarm.paused));
+if ($("#copy-email")) $("#copy-email").addEventListener("click", async event => {
+  const button = event.currentTarget, done = await copy(DATA.links.email);
+  button.textContent = done ? "Copied" : DATA.links.email;
+  if (done) setTimeout(() => { button.textContent = DATA.contact.copy; }, 2200);
+});
+$("#work").addEventListener("pointerover", event => {
+  const card = event.target.closest(".card");
+  if (card) card.dataset.size = `${card.offsetWidth} × ${card.offsetHeight}`;
+});
 window.addEventListener("resize", () => { view.stale = true; wake(); });
 window.addEventListener("scroll", () => { if (active.size || crew.some(cursor => cursor.alpha)) wake(); }, { passive: true });
 window.addEventListener("beforeprint", finishAll);
@@ -1830,22 +3222,22 @@ document.addEventListener("focusin", event => {                // tabbing into s
   const chapter = chapters.find(({ jobs }) => jobs.some(job => !job.done && job.node.contains(event.target)));
   if (chapter && !intro.on) chapter.finish();
 });
-reduceMotion.addEventListener("change", () => { calm = reduceMotion.matches; if (calm) { finishAll(); swarm.settle(); } });
+reduceMotion.addEventListener("change", () => { calm = reduceMotion.matches; if (calm) { finishAll(); swarm.pause(true); swarm.settle(); } });
 
-const deepLink = location.hash.length > 1 && location.hash !== "#top";
-if (!deepLink) history.scrollRestoration = "manual";
+const deepLink = location.hash.length > 1 && location.hash !== "#top", returning = memory.seen;
+history.scrollRestoration = deepLink || returning || calm ? "auto" : "manual";   // the opening starts at the top
 
 loadFonts().then(() => {
   intro.ready = true;
   introEl.classList.add("is-on");
   fitHeadline();
   view.stale = true;
-  if (calm) swarm.settle(); else wake();
+  if (swarm.paused) swarm.settle(); else wake();
 });
 
 if (calm) finishAll();
 else {
-  if (deepLink) chapters[0].begin(); else openingScene();
+  if (returning) welcomeBack(); else if (deepLink) chapters[0].begin(); else openingScene();
   jobsOf.forEach(([job], node) => { if (!job.pinned) eyes.observe(node); });
   chapters.slice(1).forEach(chapter => doors.observe(chapter.door));
 }
